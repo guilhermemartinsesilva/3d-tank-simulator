@@ -103,13 +103,13 @@ function setup(shaders) {
                 break;
             case 'e': // mover para frente
             case 'E':
-                tankPos[0] += Math.sin(rb * Math.PI / 180) * tankSpeed;
+                tankPos[1] += Math.sin(rb * Math.PI / 180) * tankSpeed;
                 tankPos[2] -= Math.cos(rb * Math.PI / 180) * tankSpeed;
                 rg -= 10; // rodas rodam no sentido correto
                 break;
             case 'q': // mover para trás
             case 'Q':
-                tankPos[0] -= Math.sin(rb * Math.PI / 180) * tankSpeed;
+                tankPos[1] -= Math.sin(rb * Math.PI / 180) * tankSpeed;
                 tankPos[2] += Math.cos(rb * Math.PI / 180) * tankSpeed;
                 rg += 10; // rodas rodam no sentido inverso
                 break;
@@ -250,11 +250,12 @@ function setup(shaders) {
 
         // Base esférica (fixa)
         pushMatrix();
-        multTranslation([0, -0.3, -0.05]);
-        multScale([0.18, 0.18, 0.18]);
+        multTranslation([0, -0.28, 0]);
+        multScale([0.15, 0.15, 0.15]); 
+        multRotationZ(90);
         gl.uniform4fv(gl.getUniformLocation(program, "u_color"), [0.25, 0.25, 0.25, 1]);
         uploadModelView();
-        SPHERE.draw(gl, program, mode);
+        CYLINDER.draw(gl, program, mode);
         popMatrix();
 
         // --- Parte móvel do canhão ---
@@ -296,12 +297,20 @@ function setup(shaders) {
     function drawDome() {
         pushMatrix();
         // Posiciona a cúpula no topo da torre
-        multTranslation([0, 0.15, 0]);
+        multTranslation([0, 0.17, 0]);
         // Escala para fazer uma semi-esfera (achatada na vertical)
         multScale([0.25, 0.15, 0.25]);
-        gl.uniform4fv(gl.getUniformLocation(program, "u_color"), [0.08, 0.32, 0.08, 1]);
+        gl.uniform4fv(gl.getUniformLocation(program, "u_color"), [0.08, 0.12, 0.08, 1]);
         uploadModelView();
         SPHERE.draw(gl, program, mode);
+        popMatrix();
+
+        pushMatrix();
+        multTranslation([0, 0.234, 0]);   
+        multScale([0.1, 0.028, 0.1]);
+        gl.uniform4fv(gl.getUniformLocation(program, "u_color"), [0.08, 0.32, 0.08, 1]);
+        uploadModelView();
+        CYLINDER.draw(gl, program, mode);
         popMatrix();
     }
 
@@ -320,7 +329,7 @@ function setup(shaders) {
         // Torre da cabine
         pushMatrix();
         multTranslation([0, 0.22, 0]);
-        multScale([0.5, 0.2, 0.5]);
+        multScale([0.5, 0.24, 0.5]);
         gl.uniform4fv(gl.getUniformLocation(program, "u_color"), [0.1, 0.35, 0.1, 1]);
         uploadModelView();
         CUBE.draw(gl, program, mode);
@@ -345,6 +354,10 @@ function setup(shaders) {
         pushMatrix();
         multTranslation(tankPos); // posição global
         multRotationY(90);
+
+        // 🔹 Escala global do tanque (ajusta aqui o tamanho)
+        multScale([0.45, 0.45, 0.45]);
+        multTranslation([0, -0.2, 0]);
         
         drawBase();
 
