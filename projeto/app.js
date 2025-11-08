@@ -25,7 +25,6 @@ let mView;
 let aspect;
 
 // Posição inicial do Tanque: Centro do chassis é [0, 0.5, 0] para ficar no chão (Y=0)
-
 function setup(shaders) {
     let canvas = document.getElementById("gl-canvas");
     aspect = canvas.width / canvas.height;
@@ -33,7 +32,7 @@ function setup(shaders) {
     /** @type WebGL2RenderingContext */
     let gl = setupWebGL(canvas);
     let program = buildProgramFromSources(gl, shaders["shader.vert"], shaders["shader.frag"]);
-    let mode = gl.LINES; 
+    let mode = gl.TRIANGLES; 
 
     // Vistas iniciais (perspetiva 2)
     mView = lookAt([2, 1.2, 1], [0, 0.4, 0], [0, 1, 0]);
