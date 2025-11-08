@@ -3,10 +3,126 @@ import { ortho, lookAt, flatten, perspective } from "../../libs/MV.js";
 import { modelView, loadMatrix, multRotationX, multRotationY, multRotationZ, multScale, multTranslation, popMatrix, pushMatrix } from "../../libs/stack.js";
 
 import * as CUBE from '../../libs/objects/cube.js';
-import * as CYLINDER from '../../libs/objects/cylinder.js'
-import * as SPHERE from '../../libs/objects/sphere.js'
-import * as TORUS from '../../libs/objects/torus.js'
+import * as CYLINDER from '../../libs/objects/cylinder.js';
+import * as SPHERE from '../../libs/objects/sphere.js';
+import * as TORUS from '../../libs/objects/torus.js';
 
+// import * as CONTROLER from './controller.js';
+
+class KeyController {
+    instance = null;
+
+    static keyHandlers = {
+        "0": () => { 
+            multiView = !multiView; 
+        },
+        "1": () => { 
+            activeView = 1; 
+            multiView = false; 
+        },
+        "2": () => { 
+            activeView = 2; 
+            multiView = false; 
+        },
+        "3": () => { 
+            activeView = 3; 
+            multiView = false;
+        },
+        "4": () => { 
+            activeView = 4; 
+            multiView = false;
+        },
+        "8": () => { 
+            view4Oblique = !view4Oblique;
+        },
+        "9": () => { 
+            usePerspective = !usePerspective; 
+        },
+        ' ': () => {
+            mode = (mode === gl.LINES) ? gl.TRIANGLES : gl.LINES;
+        },
+        'E': () => {
+            tankPos[1] += Math.sin(rb * Math.PI / 180) * tankSpeed;
+            tankPos[2] -= Math.cos(rb * Math.PI / 180) * tankSpeed;
+            rg -= 10; // rodas rodam no sentido correto
+        },
+        'Q': () => {
+            tankPos[1] -= Math.sin(rb * Math.PI / 180) * tankSpeed;
+            tankPos[2] += Math.cos(rb * Math.PI / 180) * tankSpeed;
+            rg += 10; // rodas rodam no sentido inverso
+        },
+        'S': () => {
+            if (rc < 20) rc += 2; // limite superior para não atravessar o corpo
+        },
+        'W': () => {
+            if (rc > -20) rc -= 2; // limite inferior
+        },
+        'A': () => {
+            rb += 3; // roda cabine para a esquerda
+        },
+        'D': () => {
+            rb -= 3; // roda cabine para a direita
+        },
+        'R': () => {
+            // Reset posição e rotações do tanque
+            tankPos = [0, 0.2, 0];
+            rg = 0;  // rodas
+            rb = 0;  // cabine
+            rc = 0;  // canhão
+            zoom = 1.0; // zoom normal
+        },
+        'Z': () => {
+            // Usa a posição e direção do canhão que foram calculadas
+            tomatoes.push({
+                pos: [...cannonTipPosition], // Cópia da posição da boca
+                vel: [
+                    cannonDirection[0] * tomatoSpeed, 
+                    cannonDirection[1] * tomatoSpeed, 
+                    cannonDirection[2] * tomatoSpeed
+                ],
+                life: 300
+            });
+        }
+    }
+    
+    activatedKeys;
+
+    constructor() {
+        this.activatedKeys = [];
+    }
+    
+    static getInstance() {
+        if(this.instance == null) {
+            this.instance = new KeyController();
+        }
+
+        return this.instance;
+    }
+
+    activateKey(key) {
+        if(!KeyController.keyHandlers.hasOwnProperty(key.toUpperCase())) {
+            return;
+        }
+
+        this.activatedKeys.push(key.toUpperCase());
+    }
+
+    deactivateKey(key) {
+        let keyIdx = this.activatedKeys.indexOf(key.toUpperCase());
+
+        if(keyIdx != -1) {
+            this.activatedKeys.splice(keyIdx, 1);
+        }
+    }
+
+    executeKeys() {
+        this.activatedKeys.forEach((key) => {
+            KeyController.keyHandlers[key]();
+        });
+    }
+}
+
+let controller = KeyController.getInstance();
 
 // --- Variáveis Globais (Parâmetros do Modelo e Vistas) ---
 let ag = 0; // Exemplo para o futuro tomate/garra
@@ -16,7 +132,6 @@ let rc = 0; // Rotação do canhão (X-axis)
 
 let tankPos = [0, 0.2, 0]; // posição global do tanque
 let tankSpeed = 0.02;      // velocidade de movimento
-
 
 // Parâmetros de Câmera/Projeção
 let zoom = 1.0;
@@ -79,88 +194,13 @@ function setup(shaders) {
         zoom = Math.max(0.1, zoom + zoomFactor); // Limite mínimo de zoom
     }
 
-    document.onkeydown = function (event) {
-        switch (event.key) {
-            case "0": 
-                multiView = !multiView; 
-                break;
-            case "1": 
-                activeView = 1; 
-                multiView = false; 
-                break;
-            case "2": 
-                activeView = 2; 
-                multiView = false; 
-                break;
-            case "3": 
-                activeView = 3; 
-                multiView = false;
-                break;
-            case "4": 
-                activeView = 4; 
-                multiView = false;
-                break;
-            case "8": 
-                view4Oblique = !view4Oblique;
-                break;
-            case "9": 
-                usePerspective = !usePerspective; 
-                break;
-            case ' ':
-                mode = (mode === gl.LINES) ? gl.TRIANGLES : gl.LINES;
-                break;
-            case 'e': // mover para frente
-            case 'E':
-                tankPos[1] += Math.sin(rb * Math.PI / 180) * tankSpeed;
-                tankPos[2] -= Math.cos(rb * Math.PI / 180) * tankSpeed;
-                rg -= 10; // rodas rodam no sentido correto
-                break;
-            case 'q': // mover para trás
-            case 'Q':
-                tankPos[1] -= Math.sin(rb * Math.PI / 180) * tankSpeed;
-                tankPos[2] += Math.cos(rb * Math.PI / 180) * tankSpeed;
-                rg += 10; // rodas rodam no sentido inverso
-                break;
-            case 's':
-            case 'S':
-                if (rc < 20) rc += 2; // limite superior para não atravessar o corpo
-                break;
-            case 'w':
-            case 'W':
-                if (rc > -20) rc -= 2; // limite inferior
-                break;
-            case 'a':
-            case 'A':
-                rb += 3; // roda cabine para a esquerda
-                break;
-            case 'd':
-            case 'D':
-                rb -= 3; // roda cabine para a direita
-                break;
-            case 'r':
-            case 'R':
-                // Reset posição e rotações do tanque
-                tankPos = [0, 0.2, 0];
-                rg = 0;  // rodas
-                rb = 0;  // cabine
-                rc = 0;  // canhão
-                zoom = 1.0; // zoom normal
-                break; 
-            case 'z':
-            case 'Z':
-                // Usa a posição e direção do canhão que foram calculadas
-                tomatoes.push({
-                    pos: [...cannonTipPosition], // Cópia da posição da boca
-                    vel: [
-                        cannonDirection[0] * tomatoSpeed, 
-                        cannonDirection[1] * tomatoSpeed, 
-                        cannonDirection[2] * tomatoSpeed
-                    ],
-                    life: 300
-                });
-                break;
-        }
-    }
+    document.addEventListener("keydown", (event) => {
+        controller.activateKey(event.key);
+    });
+
+    document.addEventListener("keyup", (event) => {
+        controller.deactivateKey(event.key);
+    });
 
     window.requestAnimationFrame(render);
 
@@ -174,6 +214,7 @@ function setup(shaders) {
     function uploadMatrix(name, m) {
         gl.uniformMatrix4fv(gl.getUniformLocation(program, name), false, flatten(m));
     }
+
     function uploadProjection() { uploadMatrix("u_projection", mProjection); }
     function uploadModelView() { uploadMatrix("u_model_view", modelView()); }
 
@@ -533,6 +574,8 @@ function setup(shaders) {
         window.requestAnimationFrame(render);
         gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
         gl.useProgram(program);
+
+        controller.executeKeys();
 
         const activeTomatoes = [];
         for (let t of tomatoes) {
