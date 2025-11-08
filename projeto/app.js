@@ -7,8 +7,17 @@ import * as CYLINDER from '../../libs/objects/cylinder.js';
 import * as SPHERE from '../../libs/objects/sphere.js';
 import * as TORUS from '../../libs/objects/torus.js';
 
-// import * as CONTROLER from './controller.js';
 
+// Multi / single viewport control
+let mode;
+let multiView = true; // start with 4 viewports
+let activeView = 2;   // when in single view, which camera to use (1..4)
+let view4Oblique = true; // toggle axonometric/oblique for view 4 with '8'
+let usePerspective = false; // toggle with '9'
+let renderMode = 0; // 0: Sólido+Contorno, 1: Apenas Wireframe
+
+
+// import * as CONTROLER from './controller.js';
 class KeyController {
     instance = null;
 
@@ -39,15 +48,15 @@ class KeyController {
             usePerspective = !usePerspective; 
         },
         ' ': () => {
-            mode = (mode === gl.LINES) ? gl.TRIANGLES : gl.LINES;
+            renderMode = (renderMode + 1) % 2; // Alterna entre 0 e 1
         },
         'E': () => {
-            tankPos[1] += Math.sin(rb * Math.PI / 180) * tankSpeed;
+            tankPos[0] += Math.sin(rb * Math.PI / 180) * tankSpeed;
             tankPos[2] -= Math.cos(rb * Math.PI / 180) * tankSpeed;
             rg -= 10; // rodas rodam no sentido correto
         },
         'Q': () => {
-            tankPos[1] -= Math.sin(rb * Math.PI / 180) * tankSpeed;
+            tankPos[0] -= Math.sin(rb * Math.PI / 180) * tankSpeed;
             tankPos[2] += Math.cos(rb * Math.PI / 180) * tankSpeed;
             rg += 10; // rodas rodam no sentido inverso
         },
@@ -100,12 +109,13 @@ class KeyController {
     }
 
     activateKey(key) {
-        if(!KeyController.keyHandlers.hasOwnProperty(key.toUpperCase())) {
-            return;
+        const k = key.toUpperCase();
+        if (!KeyController.keyHandlers.hasOwnProperty(k)) return;
+        if (!this.activatedKeys.includes(k)) { // evita duplicados
+            this.activatedKeys.push(k);
         }
-
-        this.activatedKeys.push(key.toUpperCase());
     }
+
 
     deactivateKey(key) {
         let keyIdx = this.activatedKeys.indexOf(key.toUpperCase());
@@ -116,13 +126,15 @@ class KeyController {
     }
 
     executeKeys() {
-        this.activatedKeys.forEach((key) => {
-            KeyController.keyHandlers[key]();
-        });
+    // teclas contínuas
+    this.activatedKeys.forEach((key) => {
+        if (["W", "A", "S", "D", "Q", "E", "Z"].includes(key)) {
+        KeyController.keyHandlers[key]();
+        }
+    });
     }
 }
 
-let controller = KeyController.getInstance();
 
 // --- Variáveis Globais (Parâmetros do Modelo e Vistas) ---
 let ag = 0; // Exemplo para o futuro tomate/garra
@@ -142,7 +154,7 @@ let aspect;
 let tomatoes = [];
 let gravity = [0, -0.002, 0]; // gravidade leve
 let tomatoSpeed = 0.05;       // velocidade inicial
-let cannonMatrix = null;
+let tankMatrix = null;
 let dt = 1; // Passo de tempo para integração (valor genérico)
 
 let cannonTipPosition = [0, 0, 0]; // Posição da boca do canhão no mundo
@@ -156,7 +168,7 @@ function setup(shaders) {
     /** @type WebGL2RenderingContext */
     let gl = setupWebGL(canvas);
     let program = buildProgramFromSources(gl, shaders["shader.vert"], shaders["shader.frag"]);
-    let mode = gl.TRIANGLES; 
+    mode = gl.LINES; 
 
     // Vistas iniciais (perspetiva 2)
     mView = lookAt([2, 1.2, 1], [0, 0.4, 0], [0, 1, 0]);
@@ -173,13 +185,6 @@ function setup(shaders) {
     SPHERE.init(gl);
     TORUS.init(gl);
 
-
-    // Multi / single viewport control
-    let multiView = true; // start with 4 viewports
-    let activeView = 2;   // when in single view, which camera to use (1..4)
-    let view4Oblique = true; // toggle axonometric/oblique for view 4 with '8'
-    let usePerspective = false; // toggle with '9'
-
     const views = {
         1: lookAt([0, 0.5, 3.5], [0, 0.4, 0], [0, 1, 0]),     // Vista 1: Lateral (Z+)
         2: lookAt([3.5, 1.8, 3.5], [0, 0.4, 0], [0, 1, 0]),  // Vista 2: Perspetiva
@@ -194,8 +199,15 @@ function setup(shaders) {
         zoom = Math.max(0.1, zoom + zoomFactor); // Limite mínimo de zoom
     }
 
+    let controller = KeyController.getInstance();
+
     document.addEventListener("keydown", (event) => {
-        controller.activateKey(event.key);
+        const key = event.key.toUpperCase();
+        if (["0","1","2","3","4","8","9",' ',"R"].includes(key)) {
+            KeyController.keyHandlers[key]();
+        } else {
+            controller.activateKey(key);
+        }
     });
 
     document.addEventListener("keyup", (event) => {
@@ -217,6 +229,28 @@ function setup(shaders) {
 
     function uploadProjection() { uploadMatrix("u_projection", mProjection); }
     function uploadModelView() { uploadMatrix("u_model_view", modelView()); }
+
+    function matrixMultiply(a, b) {
+        const result = new Array(16);
+        for (let row = 0; row < 4; ++row) {
+            for (let col = 0; col < 4; ++col) {
+                result[col * 4 + row] =
+                    a[0 * 4 + row] * b[col * 4 + 0] +
+                    a[1 * 4 + row] * b[col * 4 + 1] +
+                    a[2 * 4 + row] * b[col * 4 + 2] +
+                    a[3 * 4 + row] * b[col * 4 + 3];
+            }
+        }
+        return result;
+    }
+
+
+    function normalize(v) {
+        const len = Math.hypot(v[0], v[1], v[2]);
+        return len > 0 ? [v[0]/len, v[1]/len, v[2]/len] : [0,0,0];
+    }
+
+
 
     // --- Chão xadrez melhorado ---
     function drawGround(tile_size, num_tiles) {
@@ -294,7 +328,7 @@ function setup(shaders) {
 
 
     // --- Roda melhorada ---
-    function drawWheel() {
+    function drawWheel(isLeft) {
         // Aro da roda
         pushMatrix();
         multRotationZ(90);
@@ -309,11 +343,23 @@ function setup(shaders) {
         pushMatrix();
         multRotationZ(90);
         multRotationX(90);
-        multScale([0.08, 0.07, 0.08]);
+        multScale([0.13, 0.02, 0.13]);
         gl.uniform4fv(gl.getUniformLocation(program, "u_color"), [0.3, 0.3, 0.3, 1]);
         uploadModelView();
         CYLINDER.draw(gl, program, mode);
-        popMatrix();
+        // “Raios” (efeito de jante)
+        for (let i = 0; i < 5; i++) {
+            pushMatrix(); 
+            multRotationY(i * (360 / 5));  // 5 braços
+            const offsetZ = isLeft ? -0.9 : 0.9;
+            multTranslation([0.2, offsetZ, 0.07]);
+            multScale([0.08, 0.02, 0.02]);
+            gl.uniform4fv(gl.getUniformLocation(program, "u_color"), [0.9, 0.9, 0.9, 1]);
+            uploadModelView();
+            CUBE.draw(gl, program, mode);
+            popMatrix(); 
+        }
+        popMatrix();   
     }
 
     // --- Base melhorada ---
@@ -352,13 +398,13 @@ function setup(shaders) {
             pushMatrix();
             multTranslation([x, wheelY, wheelZ]);
             multRotationZ(rg);
-            drawWheel();
+            drawWheel(false);
             popMatrix();
             // lado esquerdo
             pushMatrix();
             multTranslation([x, wheelY, -wheelZ]);
             multRotationZ(rg);
-            drawWheel();
+            drawWheel(true);
             popMatrix();
         }
 
@@ -377,8 +423,6 @@ function setup(shaders) {
     function drawCannon() {
         pushMatrix();
 
-        const baseMatrix = modelView().slice();
-
         // Base esférica (fixa)
         pushMatrix();
         multTranslation([0, -0.28, 0]);
@@ -393,39 +437,6 @@ function setup(shaders) {
         // move o pivô para o centro da base da esfera (ponto de rotação)
         multTranslation([0, -0.3, -0.05]);
         multRotationX(rc); // rotação no pivô certo
-
-        pushMatrix();
-        multTranslation([0, 0, 1.0]); // ponta final do canhão (mesma posição do torus)
-        
-        // Guarda a matriz da boca do canhão
-        const cannonTipMatrix = modelView().slice();
-        
-        // Extrai a posição da matriz (última coluna)
-        cannonTipPosition = [
-            cannonTipMatrix[12], // translation X
-            cannonTipMatrix[13], // translation Y  
-            cannonTipMatrix[14]  // translation Z
-        ];
-        
-                // Calcula a direção do canhão transformada pela rotação
-        // Direção local: [0, 0, 1] (aponta para Z+)
-        const localDirection = [0, 0, 1, 0]; // w=0 para vetor direção
-        
-        // Transforma a direção pela matriz (só rotação, ignora translação)
-        cannonDirection = [
-            cannonTipMatrix[0] * localDirection[0] + cannonTipMatrix[4] * localDirection[1] + cannonTipMatrix[8] * localDirection[2],
-            cannonTipMatrix[1] * localDirection[0] + cannonTipMatrix[5] * localDirection[1] + cannonTipMatrix[9] * localDirection[2],
-            cannonTipMatrix[2] * localDirection[0] + cannonTipMatrix[6] * localDirection[1] + cannonTipMatrix[10] * localDirection[2]
-        ];
-        
-        // Normaliza a direção
-        const len = Math.sqrt(cannonDirection[0]**2 + cannonDirection[1]**2 + cannonDirection[2]**2);
-        if (len > 0.0001) {
-            cannonDirection[0] /= len;
-            cannonDirection[1] /= len;
-            cannonDirection[2] /= len;
-        }
-        popMatrix();
 
         // --- Corpo do canhão (dois tubos alinhados) ---
         const barrelLength = 1.0;
@@ -449,6 +460,18 @@ function setup(shaders) {
         multTranslation([0, 0, barrelLength]); // ponta final do canhão
         multRotationX(90); // roda o torus para o plano certo
         multScale([0.05, 0.11, 0.05]); // tamanho e espessura do aro
+
+        const cannonMatrix = modelView(); // matriz acumulada até à boca do canhão
+    
+        // Posição: extrai da matriz (coluna 3)
+        cannonTipPosition = [cannonMatrix[12], cannonMatrix[13], cannonMatrix[14]];
+        
+        // Direção: vetor Z local transformado (coluna 2 da matriz, ou índices 8-10)
+        // Na direção negativa do eixo Z local do canhão (para onde aponta)
+        cannonDirection = normalize([-cannonMatrix[8], -cannonMatrix[9], -cannonMatrix[10]]);
+
+
+
         gl.uniform4fv(gl.getUniformLocation(program, "u_color"), [0.1, 0.1, 0.1, 1]);
         uploadModelView();
         TORUS.draw(gl, program, mode);
@@ -523,6 +546,8 @@ function setup(shaders) {
         // 🔹 Escala global do tanque (ajusta aqui o tamanho)
         multScale([0.45, 0.45, 0.45]);
         multTranslation([0, -0.2, 0]);
+
+        tankMatrix = modelView().slice();
         
         drawBase();
 
@@ -548,22 +573,20 @@ function setup(shaders) {
 
 
 
-    function drawTankLines() {
-        const oldMode = mode;
-        mode = gl.LINES;
-        drawTank();
-        mode = oldMode;
-    }
-
     function drawScene() {
         drawGround(0.3, 12);
 
-        if (mode === gl.TRIANGLES) {
-            drawTank();        // tanque sólido
-            drawTankLines();   // contorno
+        if (renderMode === 0) {
+            mode = gl.LINES;
+            drawTank();
             drawTomatoes();
         } else {
-            drawTankLines();   // só wireframe
+            mode = gl.TRIANGLES;
+            drawTank();
+            mode = gl.LINES;
+            gl.uniform4fv(gl.getUniformLocation(program, "u_color"), [0, 0, 0, 1]);
+            gl.lineWidth(2.0);
+            drawTank();
             drawTomatoes();
         }
     }
