@@ -24,6 +24,15 @@ let mProjection;
 let mView;
 let aspect;
 
+let tomatoes = [];
+let gravity = [0, -0.002, 0]; // gravidade leve
+let tomatoSpeed = 0.05;       // velocidade inicial
+let cannonMatrix = null;
+let dt = 1; // Passo de tempo para integração (valor genérico)
+
+let cannonTipPosition = [0, 0, 0]; // Posição da boca do canhão no mundo
+let cannonDirection = [0, 0, 1]
+
 // Posição inicial do Tanque: Centro do chassis é [0, 0.5, 0] para ficar no chão (Y=0)
 
 function setup(shaders) {
@@ -137,6 +146,19 @@ function setup(shaders) {
                 rb = 0;  // cabine
                 rc = 0;  // canhão
                 zoom = 1.0; // zoom normal
+                break; 
+            case 'z':
+            case 'Z':
+                // Usa a posição e direção do canhão que foram calculadas
+                tomatoes.push({
+                    pos: [...cannonTipPosition], // Cópia da posição da boca
+                    vel: [
+                        cannonDirection[0] * tomatoSpeed, 
+                        cannonDirection[1] * tomatoSpeed, 
+                        cannonDirection[2] * tomatoSpeed
+                    ],
+                    life: 300
+                });
                 break;
         }
     }
@@ -173,6 +195,64 @@ function setup(shaders) {
         }
     }
 
+        // --- Lagartas do tanque ---
+    function drawTrackSegment() {
+        // Segmento individual da lagarta (retângulo achatado)
+        pushMatrix();
+        multScale([0.35, 0.01, 0.15]); // Comprimento, altura, largura
+        gl.uniform4fv(gl.getUniformLocation(program, "u_color"), [0.2, 0.2, 0.2, 1]);
+        uploadModelView();
+        CUBE.draw(gl, program, mode);
+        popMatrix();
+    }
+
+
+    function drawTrack(side) {
+        // side: 1 para direito, -1 para esquerdo
+        const trackZ = 0.48 * side;
+        const trackY = -0.03; // Posição vertical da lagarta
+        
+        pushMatrix();
+        multTranslation([0, trackY + 0.08, trackZ]);
+        multScale([1.7, 0.01, 0.15]); // Comprimento, altura, largura
+        gl.uniform4fv(gl.getUniformLocation(program, "u_color"), [0.2, 0.2, 0.2, 1]);
+        uploadModelView();
+        CUBE.draw(gl, program, mode); 
+        popMatrix();
+        
+        
+        pushMatrix();
+        multTranslation([0, trackY - 0.18, trackZ]);
+        drawTrackSegment();
+        multScale([1.45, 0.01, 0.15]); // Comprimento, altura, largura
+        gl.uniform4fv(gl.getUniformLocation(program, "u_color"), [0.2, 0.2, 0.2, 1]);
+        uploadModelView();
+        CUBE.draw(gl, program, mode); 
+        popMatrix();
+        
+        // Segmentos frontais (ligam superior e inferior)
+        pushMatrix();
+        multTranslation([-0.78, trackY - 0.05, trackZ]);
+        multRotationZ(-65);
+        multScale([0.29, 0.01, 0.15]); // Comprimento, altura, largura
+        gl.uniform4fv(gl.getUniformLocation(program, "u_color"), [0.2, 0.2, 0.2, 1]);
+        uploadModelView();
+        CUBE.draw(gl, program, mode); 
+        popMatrix();
+        
+        pushMatrix();
+        multTranslation([0.78, trackY - 0.05, trackZ]);
+        multRotationZ(65);
+        multScale([0.29, 0.01, 0.15]); // Comprimento, altura, largura
+        gl.uniform4fv(gl.getUniformLocation(program, "u_color"), [0.2, 0.2, 0.2, 1]);
+        uploadModelView();
+        CUBE.draw(gl, program, mode); 
+        popMatrix();
+        
+        
+    }
+
+
     // --- Roda melhorada ---
     function drawWheel() {
         // Aro da roda
@@ -200,11 +280,11 @@ function setup(shaders) {
     function drawBase() {
         // Corpo principal da base
         pushMatrix();
-        multScale([1.6, 0.25, 0.9]);
+        multScale([1.50, 0.25, 0.9]);
         gl.uniform4fv(gl.getUniformLocation(program, "u_color"), [0.15, 0.35, 0.15, 1]);
         uploadModelView();
         CUBE.draw(gl, program, mode);
-        popMatrix();
+        popMatrix(); 
 
         // Detalhes laterais
         pushMatrix();
@@ -241,12 +321,23 @@ function setup(shaders) {
             drawWheel();
             popMatrix();
         }
+
+        //lagarta direita
+        pushMatrix();
+        drawTrack(1);
+        popMatrix();
+
+        pushMatrix();
+        drawTrack(-1);
+        popMatrix();
     }
 
 
     // Canhão
     function drawCannon() {
         pushMatrix();
+
+        const baseMatrix = modelView().slice();
 
         // Base esférica (fixa)
         pushMatrix();
@@ -263,6 +354,39 @@ function setup(shaders) {
         multTranslation([0, -0.3, -0.05]);
         multRotationX(rc); // rotação no pivô certo
 
+        pushMatrix();
+        multTranslation([0, 0, 1.0]); // ponta final do canhão (mesma posição do torus)
+        
+        // Guarda a matriz da boca do canhão
+        const cannonTipMatrix = modelView().slice();
+        
+        // Extrai a posição da matriz (última coluna)
+        cannonTipPosition = [
+            cannonTipMatrix[12], // translation X
+            cannonTipMatrix[13], // translation Y  
+            cannonTipMatrix[14]  // translation Z
+        ];
+        
+                // Calcula a direção do canhão transformada pela rotação
+        // Direção local: [0, 0, 1] (aponta para Z+)
+        const localDirection = [0, 0, 1, 0]; // w=0 para vetor direção
+        
+        // Transforma a direção pela matriz (só rotação, ignora translação)
+        cannonDirection = [
+            cannonTipMatrix[0] * localDirection[0] + cannonTipMatrix[4] * localDirection[1] + cannonTipMatrix[8] * localDirection[2],
+            cannonTipMatrix[1] * localDirection[0] + cannonTipMatrix[5] * localDirection[1] + cannonTipMatrix[9] * localDirection[2],
+            cannonTipMatrix[2] * localDirection[0] + cannonTipMatrix[6] * localDirection[1] + cannonTipMatrix[10] * localDirection[2]
+        ];
+        
+        // Normaliza a direção
+        const len = Math.sqrt(cannonDirection[0]**2 + cannonDirection[1]**2 + cannonDirection[2]**2);
+        if (len > 0.0001) {
+            cannonDirection[0] /= len;
+            cannonDirection[1] /= len;
+            cannonDirection[2] /= len;
+        }
+        popMatrix();
+
         // --- Corpo do canhão (dois tubos alinhados) ---
         const barrelLength = 1.0;
         const barrelRadius = 0.055;
@@ -277,6 +401,7 @@ function setup(shaders) {
         uploadModelView();
         CYLINDER.draw(gl, program, mode);
         popMatrix();
+
 
 
         // Boca do canhão (Torus)
@@ -369,6 +494,19 @@ function setup(shaders) {
         popMatrix();
     }
 
+    function drawTomatoes() {
+        for (let t of tomatoes) {
+            pushMatrix();
+            multTranslation(t.pos);
+            multScale([0.08, 0.08, 0.08]);
+            gl.uniform4fv(gl.getUniformLocation(program, "u_color"), [1, 0.1, 0.1, 1]);
+            uploadModelView();
+            SPHERE.draw(gl, program, mode);
+            popMatrix();
+        }
+    }
+
+
 
     function drawTankLines() {
         const oldMode = mode;
@@ -383,8 +521,10 @@ function setup(shaders) {
         if (mode === gl.TRIANGLES) {
             drawTank();        // tanque sólido
             drawTankLines();   // contorno
+            drawTomatoes();
         } else {
             drawTankLines();   // só wireframe
+            drawTomatoes();
         }
     }
 
@@ -394,6 +534,25 @@ function setup(shaders) {
         window.requestAnimationFrame(render);
         gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
         gl.useProgram(program);
+
+        const activeTomatoes = [];
+        for (let t of tomatoes) {
+            // integração de velocidade (v_i = v_{i-1} + g*dt)
+            t.vel[0] += gravity[0] * dt;
+            t.vel[1] += gravity[1] * dt;
+            t.vel[2] += gravity[2] * dt;
+
+            // integração de posição (p_i = p_{i-1} + v_i*dt)
+            t.pos[0] += t.vel[0] * dt;
+            t.pos[1] += t.vel[1] * dt;
+            t.pos[2] += t.vel[2] * dt;
+
+            // Limpar tomates que caíram (y < 0) ou saíram muito
+            if (t.pos[1] > -0.5 && (t.pos[0] < 20 || t.pos[0] > -20)) {
+                 activeTomatoes.push(t);
+            }
+        }
+        tomatoes = activeTomatoes; // Atualiza a lista com apenas os ativos
 
     
 
