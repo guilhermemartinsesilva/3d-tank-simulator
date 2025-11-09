@@ -6,7 +6,7 @@ import * as CUBE from '../../libs/objects/cube.js';
 import * as CYLINDER from '../../libs/objects/cylinder.js';
 import * as SPHERE from '../../libs/objects/sphere.js';
 import * as TORUS from '../../libs/objects/torus.js';
-
+import * as MV from '../../libs/MV.js';
 
 // Multi / single viewport control
 let mode;
@@ -16,81 +16,112 @@ let view4Oblique = true; // toggle axonometric/oblique for view 4 with '8'
 let usePerspective = false; // toggle with '9'
 let renderMode = 0; // 0: Sólido+Contorno, 1: Apenas Wireframe
 
-
 // import * as CONTROLER from './controller.js';
 class KeyController {
     instance = null;
 
     static keyHandlers = {
-        "0": () => { 
-            multiView = !multiView; 
+        '0': {"command": () => { 
+                multiView = !multiView; 
+            },
+            "runOnce": true
         },
-        "1": () => { 
-            activeView = 1; 
-            multiView = false; 
+        '1': {"command": () => { 
+                activeView = 1; 
+                multiView = false; 
+            },
+            "runOnce": true
         },
-        "2": () => { 
-            activeView = 2; 
-            multiView = false; 
+        '2': {"command": () => { 
+                activeView = 2; 
+                multiView = false; 
+            },
+            "runOnce": true
         },
-        "3": () => { 
-            activeView = 3; 
-            multiView = false;
+        '3': {"command": () => { 
+                activeView = 3; 
+                multiView = false;
+            },
+            "runOnce": true
         },
-        "4": () => { 
-            activeView = 4; 
-            multiView = false;
+        '4': {"command": () => { 
+                activeView = 4; 
+                multiView = false;
+            },
+            "runOnce": true
         },
-        "8": () => { 
-            view4Oblique = !view4Oblique;
+        '8': {"command": () => { 
+                view4Oblique = !view4Oblique;
+            },
+            "runOnce": true
         },
-        "9": () => { 
-            usePerspective = !usePerspective; 
+        '9': {"command": () => { 
+                usePerspective = !usePerspective; 
+            },
+            "runOnce": true
         },
-        ' ': () => {
-            renderMode = (renderMode + 1) % 2; // Alterna entre 0 e 1
+        ' ': {"command": () => {
+                renderMode = (renderMode + 1) % 2; // Alterna entre 0 e 1
+            },
+            "runOnce": true
         },
-        'E': () => {
-            tankPos[0] += Math.sin(rb * Math.PI / 180) * tankSpeed;
-            tankPos[2] -= Math.cos(rb * Math.PI / 180) * tankSpeed;
-            rg -= 10; // rodas rodam no sentido correto
+        'E': {"command": () => {
+                tankPos[0] += Math.sin(rb * Math.PI / 180) * tankSpeed;
+                tankPos[2] -= Math.cos(rb * Math.PI / 180) * tankSpeed;
+                rg -= 10; // rodas rodam no sentido correto
+            },
+            "runOnce": false
         },
-        'Q': () => {
-            tankPos[0] -= Math.sin(rb * Math.PI / 180) * tankSpeed;
-            tankPos[2] += Math.cos(rb * Math.PI / 180) * tankSpeed;
-            rg += 10; // rodas rodam no sentido inverso
+        'Q': {"command": () => {
+                tankPos[0] -= Math.sin(rb * Math.PI / 180) * tankSpeed;
+                tankPos[2] += Math.cos(rb * Math.PI / 180) * tankSpeed;
+                rg += 10; // rodas rodam no sentido inverso
+            },
+            "runOnce": false
         },
-        'S': () => {
-            if (rc < 20) rc += 2; // limite superior para não atravessar o corpo
+        'S': {"command": () => {
+                if (rc < 20) rc += 2; // limite superior para não atravessar o corpo
+            },
+            "runOnce": false
         },
-        'W': () => {
-            if (rc > -20) rc -= 2; // limite inferior
+        'W': {"command": () => {
+                if (rc > -20) rc -= 2; // limite inferior
+            },
+            "runOnce": false
         },
-        'A': () => {
-            rb += 3; // roda cabine para a esquerda
+        'A': {"command": () => {
+                rb += 3; // roda cabine para a esquerda
+            },
+            "runOnce": false
         },
-        'D': () => {
-            rb -= 3; // roda cabine para a direita
+        'D': {"command": () => {
+                rb -= 3; // roda cabine para a direita
+            },
+            "runOnce": false
         },
-        'R': () => {
-            // Reset posição e rotações do tanque
-            tankPos = [0, 0.2, 0];
-            rg = 0;  // rodas
-            rb = 0;  // cabine
-            rc = 0;  // canhão
-            zoom = 1.0; // zoom normal
+        'R': {"command": () => {
+                // Reset posição e rotações do tanque
+                tankPos = [0, 0.2, 0];
+                rg = 0;  // rodas
+                rb = 0;  // cabine
+                rc = 0;  // canhão
+                zoom = 1.0; // zoom normal
+            },
+            "runOnce": true
         },
-        'Z': () => {
-            // Usa a posição e direção do canhão que foram calculadas
-            tomatoes.push({
-                pos: [...cannonTipPosition], // Cópia da posição da boca
-                vel: [
-                    cannonDirection[0] * tomatoSpeed, 
-                    cannonDirection[1] * tomatoSpeed, 
-                    cannonDirection[2] * tomatoSpeed
-                ],
-                life: 300
-            });
+        'Z': {"command": () => {
+                // Usa a posição e direção do canhão que foram calculadas
+                tomatoes.push({
+                    pos: [...cannonTipPosition], // Trabalha com cópia em coordenadas globais
+                    vel: [
+                        cannonDirection[0] * tomatoSpeed,
+                        cannonDirection[1] * tomatoSpeed,
+                        cannonDirection[2] * tomatoSpeed
+                    ],
+                    life: 300
+                });
+            },
+            "runOnce": true
         }
     }
     
@@ -110,15 +141,18 @@ class KeyController {
 
     activateKey(key) {
         const k = key.toUpperCase();
+
         if (!KeyController.keyHandlers.hasOwnProperty(k)) return;
-        if (!this.activatedKeys.includes(k)) { // evita duplicados
+
+        if (!this.activatedKeys.includes(k)) {
             this.activatedKeys.push(k);
         }
     }
 
-
     deactivateKey(key) {
-        let keyIdx = this.activatedKeys.indexOf(key.toUpperCase());
+        const k = key.toUpperCase();
+
+        let keyIdx = this.activatedKeys.indexOf(k);
 
         if(keyIdx != -1) {
             this.activatedKeys.splice(keyIdx, 1);
@@ -126,15 +160,15 @@ class KeyController {
     }
 
     executeKeys() {
-    // teclas contínuas
-    this.activatedKeys.forEach((key) => {
-        if (["W", "A", "S", "D", "Q", "E", "Z"].includes(key)) {
-        KeyController.keyHandlers[key]();
-        }
-    });
+        this.activatedKeys.forEach((key) => {
+            KeyController.keyHandlers[key]["command"]();
+
+            if (KeyController.keyHandlers[key]["runOnce"]) {
+                this.deactivateKey(key);
+            }
+        });
     }
 }
-
 
 // --- Variáveis Globais (Parâmetros do Modelo e Vistas) ---
 let ag = 0; // Exemplo para o futuro tomate/garra
@@ -152,13 +186,14 @@ let mView;
 let aspect;
 
 let tomatoes = [];
-let gravity = [0, -0.002, 0]; // gravidade leve
-let tomatoSpeed = 0.05;       // velocidade inicial
+let gravity = 9.8; // gravidade leve
+let tomatoSpeed = 3;       // velocidade inicial
 let tankMatrix = null;
-let dt = 1; // Passo de tempo para integração (valor genérico)
+let dt = 0.017; // Passo de tempo para integração em segundos (assumindo refresh rate de 60 Hz)
 
 let cannonTipPosition = [0, 0, 0]; // Posição da boca do canhão no mundo
 let cannonDirection = [0, 0, 1]
+let currentViewInverse = MV.mat4();
 
 // Posição inicial do Tanque: Centro do chassis é [0, 0.5, 0] para ficar no chão (Y=0)
 function setup(shaders) {
@@ -202,12 +237,7 @@ function setup(shaders) {
     let controller = KeyController.getInstance();
 
     document.addEventListener("keydown", (event) => {
-        const key = event.key.toUpperCase();
-        if (["0","1","2","3","4","8","9",' ',"R"].includes(key)) {
-            KeyController.keyHandlers[key]();
-        } else {
-            controller.activateKey(key);
-        }
+        controller.activateKey(event.key);
     });
 
     document.addEventListener("keyup", (event) => {
@@ -229,28 +259,6 @@ function setup(shaders) {
 
     function uploadProjection() { uploadMatrix("u_projection", mProjection); }
     function uploadModelView() { uploadMatrix("u_model_view", modelView()); }
-
-    function matrixMultiply(a, b) {
-        const result = new Array(16);
-        for (let row = 0; row < 4; ++row) {
-            for (let col = 0; col < 4; ++col) {
-                result[col * 4 + row] =
-                    a[0 * 4 + row] * b[col * 4 + 0] +
-                    a[1 * 4 + row] * b[col * 4 + 1] +
-                    a[2 * 4 + row] * b[col * 4 + 2] +
-                    a[3 * 4 + row] * b[col * 4 + 3];
-            }
-        }
-        return result;
-    }
-
-
-    function normalize(v) {
-        const len = Math.hypot(v[0], v[1], v[2]);
-        return len > 0 ? [v[0]/len, v[1]/len, v[2]/len] : [0,0,0];
-    }
-
-
 
     // --- Chão xadrez melhorado ---
     function drawGround(tile_size, num_tiles) {
@@ -453,24 +461,22 @@ function setup(shaders) {
         CYLINDER.draw(gl, program, mode);
         popMatrix();
 
-
-
         // Boca do canhão (Torus)
         pushMatrix();
         multTranslation([0, 0, barrelLength]); // ponta final do canhão
+        
+        const cannonMatrix = modelView(); // matriz acumulada até à boca do canhão
+        const modelMatrix = MV.mult(currentViewInverse, cannonMatrix); // remove componente da view
+
+        // Posição: extrai da matriz (coluna 3)
+        cannonTipPosition = [modelMatrix[0][3], modelMatrix[1][3], modelMatrix[2][3]];
+
+        const forwardVec = MV.mult(modelMatrix, [0, 0, -1, 0]);
+        cannonDirection = MV.normalize([-forwardVec[0], -forwardVec[1], -forwardVec[2]]);
+        
         multRotationX(90); // roda o torus para o plano certo
         multScale([0.05, 0.11, 0.05]); // tamanho e espessura do aro
-
-        const cannonMatrix = modelView(); // matriz acumulada até à boca do canhão
-    
-        // Posição: extrai da matriz (coluna 3)
-        cannonTipPosition = [cannonMatrix[12], cannonMatrix[13], cannonMatrix[14]];
         
-        // Direção: vetor Z local transformado (coluna 2 da matriz, ou índices 8-10)
-        // Na direção negativa do eixo Z local do canhão (para onde aponta)
-        cannonDirection = normalize([-cannonMatrix[8], -cannonMatrix[9], -cannonMatrix[10]]);
-
-
 
         gl.uniform4fv(gl.getUniformLocation(program, "u_color"), [0.1, 0.1, 0.1, 1]);
         uploadModelView();
@@ -479,7 +485,6 @@ function setup(shaders) {
 
         popMatrix();
     }
-
 
     // --- Cúpula no topo da torre ---
     function drawDome() {
@@ -571,10 +576,11 @@ function setup(shaders) {
         }
     }
 
-
-
     function drawScene() {
-        drawGround(0.3, 12);
+        const viewMatrix = modelView();
+        currentViewInverse = MV.inverse(viewMatrix);
+
+        drawGround(0.3, 24);
 
         if (renderMode === 0) {
             mode = gl.LINES;
@@ -591,7 +597,6 @@ function setup(shaders) {
         }
     }
 
-
     // --- Renderização ---
     function render() {
         window.requestAnimationFrame(render);
@@ -603,9 +608,9 @@ function setup(shaders) {
         const activeTomatoes = [];
         for (let t of tomatoes) {
             // integração de velocidade (v_i = v_{i-1} + g*dt)
-            t.vel[0] += gravity[0] * dt;
-            t.vel[1] += gravity[1] * dt;
-            t.vel[2] += gravity[2] * dt;
+            t.vel[0] -= gravity * dt;
+            t.vel[1] -= gravity * dt;
+            t.vel[2] -= gravity * dt;
 
             // integração de posição (p_i = p_{i-1} + v_i*dt)
             t.pos[0] += t.vel[0] * dt;
@@ -613,13 +618,12 @@ function setup(shaders) {
             t.pos[2] += t.vel[2] * dt;
 
             // Limpar tomates que caíram (y < 0) ou saíram muito
-            if (t.pos[1] > -0.5 && (t.pos[0] < 20 || t.pos[0] > -20)) {
-                 activeTomatoes.push(t);
+            if (t.pos[1] > 0 && (Math.abs(t.pos[0]) < 25 && Math.abs(t.pos[2]) < 25)) {
+                activeTomatoes.push(t);
             }
         }
-        tomatoes = activeTomatoes; // Atualiza a lista com apenas os ativos
 
-    
+        tomatoes = activeTomatoes; // Atualiza a lista com apenas os ativos
 
         if (multiView) {
             // Modo 4 views
@@ -658,7 +662,6 @@ function setup(shaders) {
             uploadProjection();
             loadMatrix(view4);
             drawScene();
-
         } else {
             // Modo de 1 view ativa
             gl.viewport(0, 0, gl.canvas.width, gl.canvas.height);
