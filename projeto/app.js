@@ -186,7 +186,7 @@ let mView;
 let aspect;
 
 let tomatoes = [];
-let gravity = 9.8; // gravidade leve
+let gravity = -9.8;
 let tomatoSpeed = 3;       // velocidade inicial
 let tankMatrix = null;
 let dt = 0.017; // Passo de tempo para integração em segundos (assumindo refresh rate de 60 Hz)
@@ -464,7 +464,7 @@ function setup(shaders) {
         // Boca do canhão (Torus)
         pushMatrix();
         multTranslation([0, 0, barrelLength]); // ponta final do canhão
-        
+
         const cannonMatrix = modelView(); // matriz acumulada até à boca do canhão
         const modelMatrix = MV.mult(currentViewInverse, cannonMatrix); // remove componente da view
 
@@ -608,9 +608,9 @@ function setup(shaders) {
         const activeTomatoes = [];
         for (let t of tomatoes) {
             // integração de velocidade (v_i = v_{i-1} + g*dt)
-            t.vel[0] -= gravity * dt;
-            t.vel[1] -= gravity * dt;
-            t.vel[2] -= gravity * dt;
+            t.vel[0] += gravity * dt;
+            t.vel[1] += gravity * dt;
+            t.vel[2] += gravity * dt;
 
             // integração de posição (p_i = p_{i-1} + v_i*dt)
             t.pos[0] += t.vel[0] * dt;
