@@ -14,7 +14,27 @@ let multiView = true; // start with 4 viewports
 let activeView = 2;   // when in single view, which camera to use (1..4)
 let view4Oblique = true; // toggle axonometric/oblique for view 4 with '8'
 let usePerspective = false; // toggle with '9'
-let renderMode = 0; // 0: Sólido+Contorno, 1: Apenas Wireframe
+let renderMode = 0; 
+let cameraTheta = 45;
+let cameraGamma = 35; 
+let cameraDistance = 10;
+
+// --- Variáveis para Projeção Oblíqua ---
+// Cavalier (rho=1.0, alpha=45deg)
+const rho = 1.0; 
+const alphaRad = 45 * Math.PI / 180;
+const lambdaX = -rho * Math.cos(alphaRad);
+const lambdaY = -rho * Math.sin(alphaRad);
+
+// Matriz de Cisalhamento para Obliqua
+const obliqueShearMatrix = MV.mat4(
+    1, 0, lambdaX, 0,
+    0, 1, lambdaY, 0,
+    0, 0, 1, 0,
+    0, 0, 0, 1
+);
+// --- Fim das variáveis de Projeção Oblíqua ---
+
 
 // import * as CONTROLER from './controller.js';
 class KeyController {
@@ -66,16 +86,14 @@ class KeyController {
             "runOnce": true
         },
         'E': {"command": () => {
-                tankPos[0] += Math.sin(rb * Math.PI / 180) * tankSpeed;
-                tankPos[2] -= Math.cos(rb * Math.PI / 180) * tankSpeed;
-                rg -= 10; // rodas rodam no sentido correto
+                tankPos[2] -= Math.cos(tankDir) * tankSpeed;
+                rg -= 10;
             },
             "runOnce": false
         },
         'Q': {"command": () => {
-                tankPos[0] -= Math.sin(rb * Math.PI / 180) * tankSpeed;
-                tankPos[2] += Math.cos(rb * Math.PI / 180) * tankSpeed;
-                rg += 10; // rodas rodam no sentido inverso
+                tankPos[2] += Math.cos(tankDir) * tankSpeed;
+                rg += 10;
             },
             "runOnce": false
         },
@@ -102,10 +120,15 @@ class KeyController {
         'R': {"command": () => {
                 // Reset posição e rotações do tanque
                 tankPos = [0, 0.2, 0];
+                tankDir = 0;
                 rg = 0;  // rodas
                 rb = 0;  // cabine
                 rc = 0;  // canhão
                 zoom = 1.0; // zoom normal
+                cameraTheta = 45;
+                cameraGamma = 35;
+                view4Oblique = true;
+                usePerspective = false;
             },
             "runOnce": true
         },
@@ -122,6 +145,26 @@ class KeyController {
                 });
             },
             "runOnce": true
+        },
+        'K': {"command": () => {
+                cameraGamma += 2;
+            },
+            "runOnce": false
+        },
+        'ArrowDown': {"command": () => {
+                cameraGamma -= 2;
+            },
+            "runOnce": false
+        },
+        'L': {"command": () => {
+                cameraTheta += 2;
+            },
+            "runOnce": false
+        },
+        'ArrowRight': {"command": () => {
+                cameraTheta -= 2;
+            },
+            "runOnce": false
         }
     }
     
@@ -141,7 +184,6 @@ class KeyController {
 
     activateKey(key) {
         const k = key.toUpperCase();
-
         if (!KeyController.keyHandlers.hasOwnProperty(k)) return;
 
         if (!this.activatedKeys.includes(k)) {
@@ -151,7 +193,6 @@ class KeyController {
 
     deactivateKey(key) {
         const k = key.toUpperCase();
-
         let keyIdx = this.activatedKeys.indexOf(k);
 
         if(keyIdx != -1) {
@@ -175,6 +216,7 @@ let ag = 0; // Exemplo para o futuro tomate/garra
 let rg = 0; // Rotação das rodas
 let rb = 0; // Rotação da cabine (Y-axis)
 let rc = 0; // Rotação do canhão (X-axis)
+let tankDir = 0;
 
 let tankPos = [0, 0.2, 0]; // posição global do tanque
 let tankSpeed = 0.02;      // velocidade de movimento
@@ -187,7 +229,7 @@ let aspect;
 
 let tomatoes = [];
 let gravity = 9.8; // gravidade leve
-let tomatoSpeed = 3;       // velocidade inicial
+let tomatoSpeed = 9;       // velocidade inicial
 let tankMatrix = null;
 let dt = 0.017; // Passo de tempo para integração em segundos (assumindo refresh rate de 60 Hz)
 
@@ -198,16 +240,11 @@ let currentViewInverse = MV.mat4();
 // Posição inicial do Tanque: Centro do chassis é [0, 0.5, 0] para ficar no chão (Y=0)
 function setup(shaders) {
     let canvas = document.getElementById("gl-canvas");
-    aspect = canvas.width / canvas.height;
 
     /** @type WebGL2RenderingContext */
     let gl = setupWebGL(canvas);
     let program = buildProgramFromSources(gl, shaders["shader.vert"], shaders["shader.frag"]);
     mode = gl.LINES; 
-
-    // Vistas iniciais (perspetiva 2)
-    mView = lookAt([2, 1.2, 1], [0, 0.4, 0], [0, 1, 0]);
-    mProjection = ortho(-aspect, aspect, -1, 1, 0.01, 3);
 
     resize_canvas();
     window.addEventListener("resize", resize_canvas);
@@ -221,12 +258,17 @@ function setup(shaders) {
     TORUS.init(gl);
 
     const views = {
-        1: lookAt([0, 0.5, 3.5], [0, 0.4, 0], [0, 1, 0]),     // Vista 1: Lateral (Z+)
-        2: lookAt([3.5, 1.8, 3.5], [0, 0.4, 0], [0, 1, 0]),  // Vista 2: Perspetiva
-        3: lookAt([0, 4.0, 0], [0, 0.4, 0], [0, 0, -1]),    // Vista 3: Topo
+        1: lookAt([0, 0.4, 3.5], [0, 0.4, 0], [0, 1, 0]),     // Vista 1: Frontal (Z+)
+        2: lookAt([3.5, 0.4, 0], [0, 0.4, 0], [0, 1, 0]),  // Vista 2: Lateral (X+)
+        3: lookAt([0, 4.0, 0], [0, 0.4, 0], [0, 0, -1]),    // Vista 3: Topo (Y+)
         // Vista 4: Frontal. Será ajustada em setCamera (perspetiva/obliqua)
-        4: lookAt([3.5, 0.5, 0], [0, 0.4, 0], [0, 1, 0])     
+        4: lookAt([0, 0.4, 3.5], [0, 0.4, 0], [0, 1, 0])
     };
+
+    function getDynamicView() {
+        const cameraPos = calculateCameraPosition(cameraTheta, cameraGamma, cameraDistance);
+        return lookAt(cameraPos, [0, 0.4, 0], [0, 1, 0]);
+    }
 
     canvas.onwheel = function(event) {
         event.preventDefault(); // Evita scroll da página
@@ -259,6 +301,19 @@ function setup(shaders) {
 
     function uploadProjection() { uploadMatrix("u_projection", mProjection); }
     function uploadModelView() { uploadMatrix("u_model_view", modelView()); }
+
+    function calculateCameraPosition(theta, gamma, distance) {
+        // Converte ângulos para radianos
+        const thetaRad = theta * Math.PI / 180;
+        const gammaRad = gamma * Math.PI / 180;
+        
+        // Calcula posição da câmara usando coordenadas esféricas
+        const x = distance * Math.cos(gammaRad) * Math.sin(thetaRad);
+        const y = distance * Math.sin(gammaRad);
+        const z = distance * Math.cos(gammaRad) * Math.cos(thetaRad);
+        
+        return [x, y, z];
+    }
 
     // --- Chão xadrez melhorado ---
     function drawGround(tile_size, num_tiles) {
@@ -632,7 +687,9 @@ function setup(shaders) {
 
             // --- View 1 ---
             gl.viewport(0, halfHeight, halfWidth, halfHeight);
-            mProjection = ortho(-aspect * zoom, aspect * zoom, -zoom, zoom, 0.01, 20);
+            mProjection = usePerspective
+                ? perspective(45, aspect, 0.01, 20)
+                : ortho(-aspect * zoom, aspect * zoom, -zoom, zoom, 0.01, 20);
             uploadProjection();
             loadMatrix(views[1]);
             drawScene();
@@ -648,42 +705,54 @@ function setup(shaders) {
 
             // --- View 3 ---
             gl.viewport(0, 0, halfWidth, halfHeight);
-            mProjection = ortho(-aspect * zoom, aspect * zoom, -zoom, zoom, 0.01, 20);
-            uploadProjection();
-            loadMatrix(views[3]);
-            drawScene();
-
-            // --- View 4 ---
-            gl.viewport(halfWidth, 0, halfWidth, halfHeight);
-            const view4 = view4Oblique
-                ? lookAt([3.5, 1.5, 0], [0, 0.4, 0], [0, 1, 0])
-                : views[4];
-            mProjection = ortho(-aspect * zoom, aspect * zoom, -zoom, zoom, 0.01, 20);
-            uploadProjection();
-            loadMatrix(view4);
-            drawScene();
-        } else {
-            // Modo de 1 view ativa
-            gl.viewport(0, 0, gl.canvas.width, gl.canvas.height);
             mProjection = usePerspective
                 ? perspective(45, aspect, 0.01, 20)
                 : ortho(-aspect * zoom, aspect * zoom, -zoom, zoom, 0.01, 20);
             uploadProjection();
+            loadMatrix(views[3]);
+            drawScene();
+
+            // --- View 4 (Alternância Axonometrica/Oblíqua) ---
+            gl.viewport(halfWidth, 0, halfWidth, halfHeight);
+            
+            mProjection = usePerspective
+                ? perspective(45, halfAspect, 0.01, 20)
+                : ortho(-aspect * zoom, aspect * zoom, -zoom, zoom, 0.01, 20);
+            uploadProjection();
+            
+            // 1. Inicia sempre com a vista dinâmica (Axonométrica)
+            loadMatrix(getDynamicView());
+
+            if (view4Oblique) {
+                // 2. Se for Oblíqua, aplica o Cisalhamento sobre a vista dinâmica
+                loadMatrix(MV.mult(modelView(), obliqueShearMatrix));
+            }
+            
+            drawScene();
+            
+        } else {
+            // Modo de 1 view ativa
+            gl.viewport(0, 0, gl.canvas.width, gl.canvas.height);
+            mProjection = usePerspective
+                ? perspective(45, fullAspect, 0.01, 20)
+                : ortho(-aspect * zoom, aspect * zoom, -zoom, zoom, 0.01, 20);
+            uploadProjection();
 
             // Usa a view ativa baseada no activeView
-            let currentView;
             switch (activeView) {
-                case 1: currentView = views[1]; break;
-                case 2: currentView = views[2]; break;
-                case 3: currentView = views[3]; break;
+                case 1: loadMatrix(views[1]); break;
+                case 2: loadMatrix(views[2]); break;
+                case 3: loadMatrix(views[3]); break;
                 case 4: 
-                    currentView = view4Oblique
-                        ? lookAt([3.5, 1.5, 0], [0, 0.4, 0], [0, 1, 0])
-                        : views[4];
+                    // Inicia sempre com a vista dinâmica (Axonométrica)
+                    loadMatrix(getDynamicView()); 
+                    if (view4Oblique) {
+                        // Se for Oblíqua, aplica o Cisalhamento sobre a vista dinâmica
+                        loadMatrix(MV.mult(modelView(), obliqueShearMatrix));
+                    }
                     break;
-                default: currentView = views[2];
+                default: loadMatrix(views[activeView] || views[2]); // Default para View 2
             }
-            loadMatrix(currentView);
             drawScene();
         }
     }
