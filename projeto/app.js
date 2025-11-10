@@ -146,22 +146,22 @@ class KeyController {
             },
             "runOnce": true
         },
-        'K': {"command": () => {
+        "ARROWUP": {"command": () => {
                 cameraGamma += 2;
             },
             "runOnce": false
         },
-        'ArrowDown': {"command": () => {
+        "ARROWDOWN": {"command": () => {
                 cameraGamma -= 2;
             },
             "runOnce": false
         },
-        'L': {"command": () => {
+        "ARROWLEFT": {"command": () => {
                 cameraTheta += 2;
             },
             "runOnce": false
         },
-        'ArrowRight': {"command": () => {
+        "ARROWRIGHT": {"command": () => {
                 cameraTheta -= 2;
             },
             "runOnce": false
