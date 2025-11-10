@@ -19,6 +19,8 @@ let cameraTheta = 45;
 let cameraGamma = 35; 
 let cameraDistance = 10;
 
+let showKeysPanel = true; // começa visível
+
 // --- Variáveis para Projeção Oblíqua ---
 // Cavalier (rho=1.0, alpha=45deg)
 const rho = 1.0; 
@@ -85,16 +87,34 @@ class KeyController {
             },
             "runOnce": true
         },
+        'H': {"command": () => {
+                showKeysPanel = !showKeysPanel;
+                document.getElementById("keys-panel").style.display = showKeysPanel ? "block" : "none";
+            },
+            "runOnce": true
+        },
         'E': {"command": () => {
-                tankPos[2] -= Math.cos(tankDir) * tankSpeed;
+                tankPos[0] += Math.cos(tankDir * Math.PI / 180) * tankSpeed;
+                tankPos[2] -= Math.sin(tankDir * Math.PI / 180) * tankSpeed;
                 rg -= 10;
             },
             "runOnce": false
         },
         'Q': {"command": () => {
-                tankPos[2] += Math.cos(tankDir) * tankSpeed;
+                tankPos[0] -= Math.cos(tankDir * Math.PI / 180) * tankSpeed;
+                tankPos[2] += Math.sin(tankDir * Math.PI / 180) * tankSpeed;
                 rg += 10;
             },
+            "runOnce": false
+        },
+        'O': {"command": () => { // gira o tanque para a esquerda
+                tankDir += 2;
+            },
+            "runOnce": false
+        },
+        'P': {"command": () => { // gira o tanque para a direita
+                tankDir -= 2;
+            }, 
             "runOnce": false
         },
         'S': {"command": () => {
@@ -600,7 +620,7 @@ function setup(shaders) {
     function drawTank() {
         pushMatrix();
         multTranslation(tankPos); // posição global
-        multRotationY(90);
+        multRotationY(tankDir);
 
         // 🔹 Escala global do tanque (ajusta aqui o tamanho)
         multScale([0.45, 0.45, 0.45]);
@@ -681,12 +701,13 @@ function setup(shaders) {
             // Modo 4 views
             const halfWidth = gl.canvas.width / 2;
             const halfHeight = gl.canvas.height / 2;
+            const fov = 45 / zoom; // quanto maior o zoom, menor o ângulo de visão (efeito de zoom)
 
             // --- View 1 ---
             gl.viewport(0, halfHeight, halfWidth, halfHeight);
             mProjection = usePerspective
-                ? perspective(45, aspect, 0.01, 20)
-                : ortho(-aspect * zoom, aspect * zoom, -zoom, zoom, 0.01, 20);
+                ? perspective(fov, aspect, 0.01, 50)
+                : ortho(-aspect * zoom, aspect * zoom, -zoom, zoom, 0.01, 50);
             uploadProjection();
             loadMatrix(views[1]);
             drawScene();
@@ -694,8 +715,8 @@ function setup(shaders) {
             // --- View 2 ---
             gl.viewport(halfWidth, halfHeight, halfWidth, halfHeight);
             mProjection = usePerspective
-                ? perspective(45, aspect, 0.01, 20)
-                : ortho(-aspect * zoom, aspect * zoom, -zoom, zoom, 0.01, 20);
+                ? perspective(fov, aspect, 0.01, 50)
+                : ortho(-aspect * zoom, aspect * zoom, -zoom, zoom, 0.01, 50);
             uploadProjection();
             loadMatrix(views[2]);
             drawScene();
@@ -703,7 +724,7 @@ function setup(shaders) {
             // --- View 3 ---
             gl.viewport(0, 0, halfWidth, halfHeight);
             mProjection = usePerspective
-                ? perspective(45, aspect, 0.01, 20)
+                ? perspective(fov, aspect, 0.01, 20)
                 : ortho(-aspect * zoom, aspect * zoom, -zoom, zoom, 0.01, 20);
             uploadProjection();
             loadMatrix(views[3]);
@@ -712,7 +733,7 @@ function setup(shaders) {
             // --- View 4 (Alternância Axonometrica/Oblíqua) ---
             gl.viewport(halfWidth, 0, halfWidth, halfHeight);
             mProjection = usePerspective
-                ? perspective(45, aspect, 0.01, 20)
+                ? perspective(fov, aspect, 0.01, 20)
                 : ortho(-aspect * zoom, aspect * zoom, -zoom, zoom, 0.01, 20);
             uploadProjection();
             
@@ -729,8 +750,9 @@ function setup(shaders) {
         } else {
             // Modo de 1 view ativa
             gl.viewport(0, 0, gl.canvas.width, gl.canvas.height);
+            const fov = 45 / zoom; // quanto maior o zoom, menor o ângulo de visão (efeito de zoom)
             mProjection = usePerspective
-                ? perspective(45, aspect, 0.01, 20)
+                ? perspective(fov, aspect, 0.01, 20)
                 : ortho(-aspect * zoom, aspect * zoom, -zoom, zoom, 0.01, 20);
             uploadProjection();
 
