@@ -658,7 +658,7 @@ function setup(shaders) {
             pushMatrix();
             multTranslation(t.pos);
             multScale([0.08, 0.08, 0.08]);
-            setColor([1, 0.1, 0.1, 1]);
+            gl.uniform4fv(gl.getUniformLocation(program, "u_color"),[1, 0.1, 0.1, 1]);
             uploadModelView();
             SPHERE.draw(gl, program, mode);
             popMatrix();
