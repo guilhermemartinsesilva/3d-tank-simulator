@@ -93,46 +93,46 @@ class KeyController {
             "runOnce": true
         },
         'E': {"command": () => {
-                tankPos[0] += Math.cos(tankDir * Math.PI / 180) * tankSpeed;
-                tankPos[2] -= Math.sin(tankDir * Math.PI / 180) * tankSpeed;
-                rg -= 10;
+                tankPos[0] += Math.cos(tankDir * Math.PI / 180) * moveSpeed;
+                tankPos[2] -= Math.sin(tankDir * Math.PI / 180) * moveSpeed;
+                rg -= 10 * speedMultiplier;
             },
             "runOnce": false
         },
         'Q': {"command": () => {
-                tankPos[0] -= Math.cos(tankDir * Math.PI / 180) * tankSpeed;
-                tankPos[2] += Math.sin(tankDir * Math.PI / 180) * tankSpeed;
-                rg += 10;
+                tankPos[0] -= Math.cos(tankDir * Math.PI / 180) * moveSpeed;
+                tankPos[2] += Math.sin(tankDir * Math.PI / 180) * moveSpeed;
+                rg += 10 * speedMultiplier;
             },
             "runOnce": false
         },
         'O': {"command": () => { // gira o tanque para a esquerda
-                tankDir += 2;
+                tankDir += 2 * speedMultiplier;
             },
             "runOnce": false
         },
         'P': {"command": () => { // gira o tanque para a direita
-                tankDir -= 2;
+                tankDir -= 2 * speedMultiplier;
             }, 
             "runOnce": false
         },
         'S': {"command": () => {
-                if (rc < 20) rc += 2; // limite superior para não atravessar o corpo
+                if (rc < 20) rc += 2 * speedMultiplier; // limite superior para não atravessar o corpo
             },
             "runOnce": false
         },
         'W': {"command": () => {
-                if (rc > -20) rc -= 2; // limite inferior
+                if (rc > -20) rc -= 2 * speedMultiplier; // limite inferior
             },
             "runOnce": false
         },
         'A': {"command": () => {
-                rb += 3; // roda cabine para a esquerda
+                rb += 3 * speedMultiplier; // roda cabine para a esquerda
             },
             "runOnce": false
         },
         'D': {"command": () => {
-                rb -= 3; // roda cabine para a direita
+                rb -= 3 * speedMultiplier; // roda cabine para a direita
             },
             "runOnce": false
         },
@@ -156,31 +156,31 @@ class KeyController {
                 tomatoes.push({
                     pos: vec3([...cannonTipPosition]), // Trabalha com cópia em coordenadas globais
                     vel: vec3([
-                        cannonDirection[0] * tomatoSpeed,
-                        cannonDirection[1] * tomatoSpeed,
-                        cannonDirection[2] * tomatoSpeed
+                        cannonDirection[0] * tomatoSpeed * speedMultiplier,
+                        cannonDirection[1] * tomatoSpeed * speedMultiplier,
+                        cannonDirection[2] * tomatoSpeed * speedMultiplier
                     ])
                 });
             },
             "runOnce": false
         },
         "ARROWUP": {"command": () => {
-                cameraGamma += 2;
+                cameraGamma += 2 * speedMultiplier;
             },
             "runOnce": false
         },
         "ARROWDOWN": {"command": () => {
-                cameraGamma -= 2;
+                cameraGamma -= 2 * speedMultiplier;
             },
             "runOnce": false
         },
         "ARROWLEFT": {"command": () => {
-                cameraTheta += 2;
+                cameraTheta += 2 * speedMultiplier;
             },
             "runOnce": false
         },
         "ARROWRIGHT": {"command": () => {
-                cameraTheta -= 2;
+                cameraTheta -= 2 * speedMultiplier;
             },
             "runOnce": false
         }
@@ -250,7 +250,8 @@ let gravity = -9.8;
 let tomatoSpeed = 9;       // velocidade inicial
 let tankMatrix = null;
 let dt = 0.017; // Passo de tempo para integração em segundos (assumindo refresh rate de 60 Hz)
-
+let speedMultiplier = null;
+let moveSpeed = null;
 let cannonTipPosition = vec3([0, 0, 0]); // Posição da boca do canhão no mundo
 let cannonDirection = vec3([0, 0, 1]);
 let currentViewInverse = MV.mat4();
@@ -512,23 +513,28 @@ function setup(shaders) {
 
 
     // Canhão
-    function drawCannon() {
+     function drawCannon() {
         pushMatrix();
 
-        // Base esférica (fixa)
+        // --- Parte móvel do canhão (inclui a base cilíndrica agora) ---
+        // 1. Move o pivô para o centro de rotação
+        multTranslation([0, -0.3, -0.05]);
+        // 2. Aplica a rotação de elevação do canhão (rc)
+        multRotationX(rc); 
+
+        // Base esférica/Cilíndrica (AGORA MÓVEL)
+        // Posiciona o cilindro relativo ao pivô para que pareça no mesmo lugar,
+        // mas agora gira com o canhão.
         pushMatrix();
-        multTranslation([0, -0.28, 0]);
+        // A posição do cilindro é [0, -0.28, 0] e o pivô é [0, -0.3, -0.05]
+        // Ajustamos a translação local: [0, 0.02, 0.05]
+        multTranslation([0, 0.02, 0.05]); 
         multScale([0.15, 0.15, 0.15]); 
         multRotationZ(90);
         gl.uniform4fv(gl.getUniformLocation(program, "u_color"), [0.25, 0.25, 0.25, 1]);
         uploadModelView();
         CYLINDER.draw(gl, program, mode);
         popMatrix();
-
-        // --- Parte móvel do canhão ---
-        // move o pivô para o centro da base da esfera (ponto de rotação)
-        multTranslation([0, -0.3, -0.05]);
-        multRotationX(rc); // rotação no pivô certo
 
         // --- Corpo do canhão (dois tubos alinhados) ---
         const barrelLength = 1.0;
@@ -538,7 +544,7 @@ function setup(shaders) {
         pushMatrix();
         multRotationX(90);
         multTranslation([0, 0, barrelLength / 2]); // desloca metade para a frente
-        multTranslation([0, 0.5, -0.5]);
+        multTranslation([0, 0.5, -0.53]);
         multScale([barrelRadius, barrelLength, barrelRadius]);
         gl.uniform4fv(gl.getUniformLocation(program, "u_color"), [0.35, 0.35, 0.35, 1]); // cinzento
         uploadModelView();
@@ -547,7 +553,7 @@ function setup(shaders) {
 
         // Boca do canhão (Torus)
         pushMatrix();
-        multTranslation([0, 0, barrelLength]); // ponta final do canhão
+        multTranslation([0, 0.03, barrelLength]); // ponta final do canhão
 
         const cannonMatrix = modelView(); // matriz acumulada até à boca do canhão
         const modelMatrix = MV.mult(currentViewInverse, cannonMatrix); // remove componente da view
@@ -685,6 +691,9 @@ function setup(shaders) {
         window.requestAnimationFrame(render);
         gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
         gl.useProgram(program);
+
+        speedMultiplier = multiView ? 4 : 1;
+        moveSpeed = tankSpeed * speedMultiplier;
 
         controller.executeKeys();
 
