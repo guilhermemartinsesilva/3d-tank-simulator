@@ -15,7 +15,7 @@ let multiView = true; // start with 4 viewports
 let activeView = 2;   // when in single view, which camera to use (1..4)
 let view4Oblique = true; // toggle axonometric/oblique for view 4 with '8'
 let usePerspective = false; // toggle with '9'
-let renderMode = 0; 
+let renderMode = 1; 
 let cameraTheta = 45;
 let cameraGamma = 35; 
 let cameraDistance = 10;
@@ -270,7 +270,7 @@ function setup(shaders) {
     resize_canvas();
     window.addEventListener("resize", resize_canvas);
 
-    gl.clearColor(0.25, 0.25, 0.25, 1.0);
+    gl.clearColor(128/255, 153/255, 178/255, 1.0);
     gl.enable(gl.DEPTH_TEST);
 
     CUBE.init(gl);
@@ -436,7 +436,7 @@ function setup(shaders) {
         multRotationZ(90);
         multRotationX(90);
         multScale([0.18, 0.18, 0.18]);
-        setColor([0.1, 0.1, 0.1, 1]);
+        setColor([97/255, 97/255, 97/255, 1]);
         uploadModelView();
         TORUS.draw(gl, program, mode);
         popMatrix();
@@ -446,7 +446,7 @@ function setup(shaders) {
         multRotationZ(90);
         multRotationX(90);
         multScale([0.13, 0.02, 0.13]);
-        setColor([0.3, 0.3, 0.3, 1]);
+        setColor([65/255, 65/255, 65/255, 1]);
         uploadModelView();
         CYLINDER.draw(gl, program, mode);
         // “Raios” (efeito de jante)
@@ -456,7 +456,7 @@ function setup(shaders) {
             const offsetZ = isLeft ? -0.9 : 0.9;
             multTranslation([0.2, offsetZ, 0.07]);
             multScale([0.08, 0.02, 0.02]);
-            setColor([0.9, 0.9, 0.9, 1]);
+            setColor([85/255, 85/255, 85/255, 1]);
             uploadModelView();
             CUBE.draw(gl, program, mode);
             popMatrix(); 
@@ -677,7 +677,7 @@ function setup(shaders) {
         }
 
         mode = gl.LINES;
-        // gl.lineWidth(0.5);
+        gl.lineWidth(0.1);
         drawTank();
         drawTomatoes();
     }
