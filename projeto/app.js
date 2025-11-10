@@ -7,6 +7,7 @@ import * as CYLINDER from '../../libs/objects/cylinder.js';
 import * as SPHERE from '../../libs/objects/sphere.js';
 import * as TORUS from '../../libs/objects/torus.js';
 import * as MV from '../../libs/MV.js';
+import { vec3 } from "../libs/MV.js";
 
 // Multi / single viewport control
 let mode;
@@ -23,13 +24,13 @@ let showKeysPanel = true; // começa visível
 
 // --- Variáveis para Projeção Oblíqua ---
 // Cavalier (rho=1.0, alpha=45deg)
-const rho = 1.0; 
-const alphaRad = 45 * Math.PI / 180;
-const lambdaX = -rho * Math.cos(alphaRad);
-const lambdaY = -rho * Math.sin(alphaRad);
+const rho = 1;
+const alphaRad = Math.PI / 4;
+const lambdaX = rho * Math.cos(alphaRad);
+const lambdaY = rho * Math.sin(alphaRad);
 
 // Matriz de Cisalhamento para Obliqua
-const obliqueShearMatrix = MV.mat4(
+const obliqueMatrix = MV.mat4(
     1, 0, lambdaX, 0,
     0, 1, lambdaY, 0,
     0, 0, 1, 0,
@@ -37,8 +38,6 @@ const obliqueShearMatrix = MV.mat4(
 );
 // --- Fim das variáveis de Projeção Oblíqua ---
 
-
-// import * as CONTROLER from './controller.js';
 class KeyController {
     instance = null;
 
@@ -155,16 +154,15 @@ class KeyController {
         'Z': {"command": () => {
                 // Usa a posição e direção do canhão que foram calculadas
                 tomatoes.push({
-                    pos: [...cannonTipPosition], // Trabalha com cópia em coordenadas globais
-                    vel: [
+                    pos: vec3([...cannonTipPosition]), // Trabalha com cópia em coordenadas globais
+                    vel: vec3([
                         cannonDirection[0] * tomatoSpeed,
                         cannonDirection[1] * tomatoSpeed,
                         cannonDirection[2] * tomatoSpeed
-                    ],
-                    life: 300
+                    ])
                 });
             },
-            "runOnce": true
+            "runOnce": false
         },
         "ARROWUP": {"command": () => {
                 cameraGamma += 2;
@@ -238,7 +236,7 @@ let rb = 0; // Rotação da cabine (Y-axis)
 let rc = 0; // Rotação do canhão (X-axis)
 let tankDir = 0;
 
-let tankPos = [0, 0.2, 0]; // posição global do tanque
+let tankPos = vec3([0, 0.2, 0]); // posição global do tanque
 let tankSpeed = 0.02;      // velocidade de movimento
 
 // Parâmetros de Câmera/Projeção
@@ -253,8 +251,8 @@ let tomatoSpeed = 9;       // velocidade inicial
 let tankMatrix = null;
 let dt = 0.017; // Passo de tempo para integração em segundos (assumindo refresh rate de 60 Hz)
 
-let cannonTipPosition = [0, 0, 0]; // Posição da boca do canhão no mundo
-let cannonDirection = [0, 0, 1]
+let cannonTipPosition = vec3([0, 0, 0]); // Posição da boca do canhão no mundo
+let cannonDirection = vec3([0, 0, 1]);
 let currentViewInverse = MV.mat4();
 
 // Posição inicial do Tanque: Centro do chassis é [0, 0.5, 0] para ficar no chão (Y=0)
@@ -278,16 +276,28 @@ function setup(shaders) {
     TORUS.init(gl);
 
     const views = {
-        1: lookAt([0, 0.4, 3.5], [0, 0.4, 0], [0, 1, 0]),     // Vista 1: Frontal (Z+)
-        2: lookAt([3.5, 0.4, 0], [0, 0.4, 0], [0, 1, 0]),  // Vista 2: Lateral (X+)
-        3: lookAt([0, 4.0, 0], [0, 0.4, 0], [0, 0, -1]),    // Vista 3: Topo (Y+)
+        1: lookAt(vec3([0, 0.4, 3.5]), vec3([0, 0.4, 0]), vec3([0, 1, 0])),     // Vista 1: Frontal (Z+)
+        2: lookAt(vec3([-3.5, 0.4, 0]), vec3([0, 0.4, 0]), vec3([0, 1, 0])),  // Vista 2: Lateral Esquerda (X-)
+        3: lookAt(vec3([0, 4.0, 0]), vec3([0, 0.4, 0]), vec3([0, 0, -1])),    // Vista 3: Topo (Y+)
         // Vista 4: Frontal. Será ajustada em setCamera (perspetiva/obliqua)
-        4: lookAt([0, 0.4, 3.5], [0, 0.4, 0], [0, 1, 0])
+        4: lookAt(vec3([0, 0.4, 3.5]), vec3([0, 0.4, 0]), vec3([0, 1, 0]))
     };
 
     function getDynamicView() {
         const cameraPos = calculateCameraPosition(cameraTheta, cameraGamma, cameraDistance);
-        return lookAt(cameraPos, [0, 0.4, 0], [0, 1, 0]);
+        return lookAt(cameraPos, vec3([0, 0.4, 0]), vec3([0, 1, 0]));
+    }
+
+    const targetPoint = [0, 0.4, 0, 1];
+
+    function getView4Matrix() {
+        const dynamicView = getDynamicView();
+        if (!view4Oblique) return dynamicView;
+
+        const targetInView = MV.mult(dynamicView, targetPoint);
+        const zRef = targetInView[2];
+        const compensation = MV.translate([-lambdaX * zRef, -lambdaY * zRef, 0]);
+        return MV.mult(compensation, dynamicView);
     }
 
     canvas.onwheel = function(event) {
@@ -332,7 +342,7 @@ function setup(shaders) {
         const y = distance * Math.sin(gammaRad);
         const z = distance * Math.cos(gammaRad) * Math.cos(thetaRad);
         
-        return [x, y, z];
+        return vec3([x, y, z]);
     }
 
     // --- Chão xadrez melhorado ---
@@ -371,17 +381,16 @@ function setup(shaders) {
         
         pushMatrix();
         multTranslation([0, trackY + 0.08, trackZ]);
-        multScale([1.7, 0.01, 0.15]); // Comprimento, altura, largura
+        multScale([2.0, 0.01, 0.15]); // Comprimento, altura, largura
         gl.uniform4fv(gl.getUniformLocation(program, "u_color"), [0.2, 0.2, 0.2, 1]);
         uploadModelView();
         CUBE.draw(gl, program, mode); 
         popMatrix();
         
-        
         pushMatrix();
         multTranslation([0, trackY - 0.18, trackZ]);
         drawTrackSegment();
-        multScale([1.45, 0.01, 0.15]); // Comprimento, altura, largura
+        multScale([1.75, 0.01, 0.15]); // Comprimento, altura, largura
         gl.uniform4fv(gl.getUniformLocation(program, "u_color"), [0.2, 0.2, 0.2, 1]);
         uploadModelView();
         CUBE.draw(gl, program, mode); 
@@ -389,7 +398,7 @@ function setup(shaders) {
         
         // Segmentos frontais (ligam superior e inferior)
         pushMatrix();
-        multTranslation([-0.78, trackY - 0.05, trackZ]);
+        multTranslation([-0.92, trackY - 0.05, trackZ]);
         multRotationZ(-65);
         multScale([0.29, 0.01, 0.15]); // Comprimento, altura, largura
         gl.uniform4fv(gl.getUniformLocation(program, "u_color"), [0.2, 0.2, 0.2, 1]);
@@ -398,7 +407,7 @@ function setup(shaders) {
         popMatrix();
         
         pushMatrix();
-        multTranslation([0.78, trackY - 0.05, trackZ]);
+        multTranslation([0.92, trackY - 0.05, trackZ]);
         multRotationZ(65);
         multScale([0.29, 0.01, 0.15]); // Comprimento, altura, largura
         gl.uniform4fv(gl.getUniformLocation(program, "u_color"), [0.2, 0.2, 0.2, 1]);
@@ -475,7 +484,7 @@ function setup(shaders) {
         // Rodas
         const wheelY = -0.08;
         const wheelZ = 0.48;
-        const xPos = [-0.6, -0.3, 0, 0.3, 0.6];
+        const xPos = [-0.75, -0.45, -0.15, 0.15, 0.45, 0.75];
         for (let x of xPos) {
             // lado direito
             pushMatrix();
@@ -622,7 +631,7 @@ function setup(shaders) {
         multTranslation(tankPos); // posição global
         multRotationY(tankDir);
 
-        // 🔹 Escala global do tanque (ajusta aqui o tamanho)
+        // Escala global do tanque
         multScale([0.45, 0.45, 0.45]);
         multTranslation([0, -0.2, 0]);
 
@@ -732,18 +741,14 @@ function setup(shaders) {
 
             // --- View 4 (Alternância Axonometrica/Oblíqua) ---
             gl.viewport(halfWidth, 0, halfWidth, halfHeight);
-            mProjection = usePerspective
+            const baseProjection = usePerspective
                 ? perspective(fov, aspect, 0.01, 20)
                 : ortho(-aspect * zoom, aspect * zoom, -zoom, zoom, 0.01, 20);
+            mProjection = view4Oblique ? MV.mult(baseProjection, obliqueMatrix) : baseProjection;
             uploadProjection();
             
-            // 1. Inicia sempre com a vista dinâmica (Axonométrica)
-            loadMatrix(getDynamicView());
-
-            if (view4Oblique) {
-                // 2. Se for Oblíqua, aplica o Cisalhamento sobre a vista dinâmica
-                loadMatrix(MV.mult(modelView(), obliqueShearMatrix));
-            }
+            // 1. Inicia sempre com a vista dinâmica (Axonométrica) ou compensada para oblíqua
+            loadMatrix(getView4Matrix());
             
             drawScene();
             
@@ -751,9 +756,11 @@ function setup(shaders) {
             // Modo de 1 view ativa
             gl.viewport(0, 0, gl.canvas.width, gl.canvas.height);
             const fov = 45 / zoom; // quanto maior o zoom, menor o ângulo de visão (efeito de zoom)
-            mProjection = usePerspective
+            const baseProjection = usePerspective
                 ? perspective(fov, aspect, 0.01, 20)
                 : ortho(-aspect * zoom, aspect * zoom, -zoom, zoom, 0.01, 20);
+            const shouldShear = view4Oblique && activeView === 4;
+            mProjection = shouldShear ? MV.mult(baseProjection, obliqueMatrix) : baseProjection;
             uploadProjection();
 
             // Usa a view ativa baseada no activeView
@@ -761,14 +768,11 @@ function setup(shaders) {
                 case 1: loadMatrix(views[1]); break;
                 case 2: loadMatrix(views[2]); break;
                 case 3: loadMatrix(views[3]); break;
-                case 4: 
-                    // Inicia sempre com a vista dinâmica (Axonométrica)
-                    loadMatrix(getDynamicView()); 
-                    if (view4Oblique) {
-                        // Se for Oblíqua, aplica o Cisalhamento sobre a vista dinâmica
-                        loadMatrix(MV.mult(modelView(), obliqueShearMatrix));
-                    }
+                case 4: {
+                    // Inicia sempre com a vista dinâmica (Axonométrica) ou compensada para oblíqua
+                    loadMatrix(getView4Matrix());
                     break;
+                }
                 default: loadMatrix(views[activeView] || views[2]); // Default para View 2
             }
             drawScene();
