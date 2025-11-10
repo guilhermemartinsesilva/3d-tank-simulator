@@ -714,9 +714,8 @@ function setup(shaders) {
 
             // --- View 4 (Alternância Axonometrica/Oblíqua) ---
             gl.viewport(halfWidth, 0, halfWidth, halfHeight);
-            
             mProjection = usePerspective
-                ? perspective(45, halfAspect, 0.01, 20)
+                ? perspective(45, aspect, 0.01, 20)
                 : ortho(-aspect * zoom, aspect * zoom, -zoom, zoom, 0.01, 20);
             uploadProjection();
             
@@ -734,7 +733,7 @@ function setup(shaders) {
             // Modo de 1 view ativa
             gl.viewport(0, 0, gl.canvas.width, gl.canvas.height);
             mProjection = usePerspective
-                ? perspective(45, fullAspect, 0.01, 20)
+                ? perspective(45, aspect, 0.01, 20)
                 : ortho(-aspect * zoom, aspect * zoom, -zoom, zoom, 0.01, 20);
             uploadProjection();
 
