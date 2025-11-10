@@ -119,12 +119,12 @@ class KeyController {
             "runOnce": false
         },
         'S': {"command": () => {
-                if (rc < 20) rc += 2 * speedMultiplier; // limite superior para não atravessar o corpo
+                if (rc < 10) rc += 2 * speedMultiplier; // limite superior para não atravessar o corpo
             },
             "runOnce": false
         },
         'W': {"command": () => {
-                if (rc > -20) rc -= 2 * speedMultiplier; // limite inferior
+                if (rc > -10) rc -= 2 * speedMultiplier; // limite inferior
             },
             "runOnce": false
         },
@@ -140,7 +140,7 @@ class KeyController {
         },
         'R': {"command": () => {
                 // Reset posição e rotações do tanque
-                tankPos = [0, 0.2, 0];
+                tankPos = vec3([0, 0.185, 0]);
                 tankDir = 0;
                 rg = 0;  // rodas
                 rb = 0;  // cabine
@@ -238,7 +238,7 @@ let rb = 0; // Rotação da cabine (Y-axis)
 let rc = 0; // Rotação do canhão (X-axis)
 let tankDir = 0;
 
-let tankPos = vec3([0, 0.2, 0]); // posição global do tanque
+let tankPos = vec3([0, 0.185, 0]); // posição global do tanque
 let tankSpeed = 0.02;      // velocidade de movimento
 
 // Parâmetros de Câmera/Projeção
