@@ -531,7 +531,6 @@ function setup(shaders) {
         
         multRotationX(90); // roda o torus para o plano certo
         multScale([0.05, 0.11, 0.05]); // tamanho e espessura do aro
-        
 
         gl.uniform4fv(gl.getUniformLocation(program, "u_color"), [0.1, 0.1, 0.1, 1]);
         uploadModelView();
@@ -663,9 +662,7 @@ function setup(shaders) {
         const activeTomatoes = [];
         for (let t of tomatoes) {
             // integração de velocidade (v_i = v_{i-1} + g*dt)
-            t.vel[0] += gravity * dt;
             t.vel[1] += gravity * dt;
-            t.vel[2] += gravity * dt;
 
             // integração de posição (p_i = p_{i-1} + v_i*dt)
             t.pos[0] += t.vel[0] * dt;
