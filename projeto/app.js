@@ -29,6 +29,8 @@ const alphaRad = Math.PI / 4;
 const lambdaX = rho * Math.cos(alphaRad);
 const lambdaY = rho * Math.sin(alphaRad);
 
+const TANK_COLOUR = [153/255, 128/255, 77/255, 1]; // Cor do tanque
+
 // Matriz de Cisalhamento para Obliqua
 const obliqueMatrix = MV.mat4(
     1, 0, lambdaX, 0,
@@ -346,6 +348,14 @@ function setup(shaders) {
         return vec3([x, y, z]);
     }
 
+    function setColor(color) {
+        if(mode == gl.TRIANGLES) {
+            gl.uniform4fv(gl.getUniformLocation(program, "u_color"), color);
+        } else {
+            gl.uniform4fv(gl.getUniformLocation(program, "u_color"), [0.05, 0.05, 0.05, 1]);
+        }
+    }
+
     // --- Chão xadrez melhorado ---
     function drawGround(tile_size, num_tiles) {
         const half = (num_tiles * tile_size) / 2;
@@ -354,8 +364,7 @@ function setup(shaders) {
                 pushMatrix();
                 multTranslation([i * tile_size, -0.01, j * tile_size]);
                 multScale([tile_size, 0.01, tile_size]);
-                gl.uniform4fv(gl.getUniformLocation(program, "u_color"),
-                    ((i + j) % 2 === 0) ? [0.8, 0.8, 0.8, 1] : [0.4, 0.4, 0.4, 1]);
+                gl.uniform4fv(gl.getUniformLocation(program, "u_color"), ((i + j) % 2 === 0) ? [0.8, 0.8, 0.8, 1] : [0.4, 0.4, 0.4, 1]);
                 uploadModelView();
                 CUBE.draw(gl, program, gl.TRIANGLES);
                 popMatrix();
@@ -368,7 +377,7 @@ function setup(shaders) {
         // Segmento individual da lagarta (retângulo achatado)
         pushMatrix();
         multScale([0.35, 0.01, 0.15]); // Comprimento, altura, largura
-        gl.uniform4fv(gl.getUniformLocation(program, "u_color"), [0.2, 0.2, 0.2, 1]);
+        setColor([0.2, 0.2, 0.2, 1]);
         uploadModelView();
         CUBE.draw(gl, program, mode);
         popMatrix();
@@ -383,7 +392,7 @@ function setup(shaders) {
         pushMatrix();
         multTranslation([0, trackY + 0.08, trackZ]);
         multScale([2.0, 0.01, 0.15]); // Comprimento, altura, largura
-        gl.uniform4fv(gl.getUniformLocation(program, "u_color"), [0.2, 0.2, 0.2, 1]);
+        setColor([0.2, 0.2, 0.2, 1]);
         uploadModelView();
         CUBE.draw(gl, program, mode); 
         popMatrix();
@@ -392,7 +401,7 @@ function setup(shaders) {
         multTranslation([0, trackY - 0.18, trackZ]);
         drawTrackSegment();
         multScale([1.75, 0.01, 0.15]); // Comprimento, altura, largura
-        gl.uniform4fv(gl.getUniformLocation(program, "u_color"), [0.2, 0.2, 0.2, 1]);
+        setColor([0.2, 0.2, 0.2, 1]);
         uploadModelView();
         CUBE.draw(gl, program, mode); 
         popMatrix();
@@ -402,7 +411,7 @@ function setup(shaders) {
         multTranslation([-0.92, trackY - 0.05, trackZ]);
         multRotationZ(-65);
         multScale([0.29, 0.01, 0.15]); // Comprimento, altura, largura
-        gl.uniform4fv(gl.getUniformLocation(program, "u_color"), [0.2, 0.2, 0.2, 1]);
+        setColor([0.2, 0.2, 0.2, 1]);
         uploadModelView();
         CUBE.draw(gl, program, mode); 
         popMatrix();
@@ -411,7 +420,7 @@ function setup(shaders) {
         multTranslation([0.92, trackY - 0.05, trackZ]);
         multRotationZ(65);
         multScale([0.29, 0.01, 0.15]); // Comprimento, altura, largura
-        gl.uniform4fv(gl.getUniformLocation(program, "u_color"), [0.2, 0.2, 0.2, 1]);
+        setColor([0.2, 0.2, 0.2, 1]);
         uploadModelView();
         CUBE.draw(gl, program, mode); 
         popMatrix();
@@ -427,7 +436,7 @@ function setup(shaders) {
         multRotationZ(90);
         multRotationX(90);
         multScale([0.18, 0.18, 0.18]);
-        gl.uniform4fv(gl.getUniformLocation(program, "u_color"), [0.1, 0.1, 0.1, 1]);
+        setColor([0.1, 0.1, 0.1, 1]);
         uploadModelView();
         TORUS.draw(gl, program, mode);
         popMatrix();
@@ -437,7 +446,7 @@ function setup(shaders) {
         multRotationZ(90);
         multRotationX(90);
         multScale([0.13, 0.02, 0.13]);
-        gl.uniform4fv(gl.getUniformLocation(program, "u_color"), [0.3, 0.3, 0.3, 1]);
+        setColor([0.3, 0.3, 0.3, 1]);
         uploadModelView();
         CYLINDER.draw(gl, program, mode);
         // “Raios” (efeito de jante)
@@ -447,7 +456,7 @@ function setup(shaders) {
             const offsetZ = isLeft ? -0.9 : 0.9;
             multTranslation([0.2, offsetZ, 0.07]);
             multScale([0.08, 0.02, 0.02]);
-            gl.uniform4fv(gl.getUniformLocation(program, "u_color"), [0.9, 0.9, 0.9, 1]);
+            setColor([0.9, 0.9, 0.9, 1]);
             uploadModelView();
             CUBE.draw(gl, program, mode);
             popMatrix(); 
@@ -460,7 +469,7 @@ function setup(shaders) {
         // Corpo principal da base
         pushMatrix();
         multScale([1.50, 0.25, 0.9]);
-        gl.uniform4fv(gl.getUniformLocation(program, "u_color"), [0.15, 0.35, 0.15, 1]);
+        setColor(TANK_COLOUR);
         uploadModelView();
         CUBE.draw(gl, program, mode);
         popMatrix(); 
@@ -469,7 +478,7 @@ function setup(shaders) {
         pushMatrix();
         multTranslation([0, 0.1, 0.45]);
         multScale([1.61, 0.1, 0.05]);
-        gl.uniform4fv(gl.getUniformLocation(program, "u_color"), [0.1, 0.3, 0.1, 1]);
+        setColor(TANK_COLOUR);
         uploadModelView();
         CUBE.draw(gl, program, mode);
         popMatrix();
@@ -477,7 +486,7 @@ function setup(shaders) {
         pushMatrix();
         multTranslation([0, 0.1, -0.45]);
         multScale([1.61, 0.1, 0.05]);
-        gl.uniform4fv(gl.getUniformLocation(program, "u_color"), [0.1, 0.3, 0.1, 1]);
+        setColor(TANK_COLOUR);
         uploadModelView();
         CUBE.draw(gl, program, mode);
         popMatrix();
@@ -531,7 +540,7 @@ function setup(shaders) {
         multTranslation([0, 0.02, 0.05]); 
         multScale([0.15, 0.15, 0.15]); 
         multRotationZ(90);
-        gl.uniform4fv(gl.getUniformLocation(program, "u_color"), [0.25, 0.25, 0.25, 1]);
+        setColor(TANK_COLOUR);
         uploadModelView();
         CYLINDER.draw(gl, program, mode);
         popMatrix();
@@ -546,7 +555,7 @@ function setup(shaders) {
         multTranslation([0, 0, barrelLength / 2]); // desloca metade para a frente
         multTranslation([0, 0.5, -0.53]);
         multScale([barrelRadius, barrelLength, barrelRadius]);
-        gl.uniform4fv(gl.getUniformLocation(program, "u_color"), [0.35, 0.35, 0.35, 1]); // cinzento
+        setColor([0.35, 0.35, 0.35, 1]); // cinzento
         uploadModelView();
         CYLINDER.draw(gl, program, mode);
         popMatrix();
@@ -567,7 +576,7 @@ function setup(shaders) {
         multRotationX(90); // roda o torus para o plano certo
         multScale([0.05, 0.11, 0.05]); // tamanho e espessura do aro
 
-        gl.uniform4fv(gl.getUniformLocation(program, "u_color"), [0.1, 0.1, 0.1, 1]);
+        setColor([0.1, 0.1, 0.1, 1]);
         uploadModelView();
         TORUS.draw(gl, program, mode);
         popMatrix();
@@ -579,18 +588,19 @@ function setup(shaders) {
     function drawDome() {
         pushMatrix();
         // Posiciona a cúpula no topo da torre
-        multTranslation([0, 0.17, 0]);
+        // multTranslation([0, 0.17, 0]);
+        multTranslation([0, -0.05, 0]);
         // Escala para fazer uma semi-esfera (achatada na vertical)
-        multScale([0.25, 0.15, 0.25]);
-        gl.uniform4fv(gl.getUniformLocation(program, "u_color"), [0.08, 0.12, 0.08, 1]);
+        multScale([0.5, 0.3, 0.5]);
+        setColor(TANK_COLOUR);
         uploadModelView();
         SPHERE.draw(gl, program, mode);
         popMatrix();
 
         pushMatrix();
-        multTranslation([0, 0.234, 0]);   
+        multTranslation([0, 0.1, 0]);
         multScale([0.1, 0.028, 0.1]);
-        gl.uniform4fv(gl.getUniformLocation(program, "u_color"), [0.08, 0.32, 0.08, 1]);
+        setColor(TANK_COLOUR);
         uploadModelView();
         CYLINDER.draw(gl, program, mode);
         popMatrix();
@@ -598,21 +608,11 @@ function setup(shaders) {
 
     // --- Cabine melhorada ---
     function drawCabin() {
-        // Corpo principal da cabine
-        pushMatrix();
-        multTranslation([0, 0, 0]);
-        multScale([0.8, 0.25, 0.7]);
-        gl.uniform4fv(gl.getUniformLocation(program, "u_color"), [0.12, 0.4, 0.12, 1]);
-        uploadModelView();
-        CUBE.draw(gl, program, mode);
-        popMatrix();
-
         multRotationY(rb);
         // Torre da cabine
         pushMatrix();
-        multTranslation([0, 0.22, 0]);
-        multScale([0.5, 0.24, 0.5]);
-        gl.uniform4fv(gl.getUniformLocation(program, "u_color"), [0.1, 0.35, 0.1, 1]);
+        multScale([0.8, 0.24, 0.6]);
+        setColor(TANK_COLOUR);
         uploadModelView();
         CUBE.draw(gl, program, mode);
         popMatrix();
@@ -626,7 +626,7 @@ function setup(shaders) {
         // Ponto de fixação do canhão
         pushMatrix();
         multRotationY(-90);
-        multTranslation([0, 0.52, 0.25]);
+        multTranslation([0, 0.3, 0.4]);
         drawCannon();
         popMatrix();
     }
@@ -658,7 +658,7 @@ function setup(shaders) {
             pushMatrix();
             multTranslation(t.pos);
             multScale([0.08, 0.08, 0.08]);
-            gl.uniform4fv(gl.getUniformLocation(program, "u_color"), [1, 0.1, 0.1, 1]);
+            setColor([1, 0.1, 0.1, 1]);
             uploadModelView();
             SPHERE.draw(gl, program, mode);
             popMatrix();
@@ -671,19 +671,15 @@ function setup(shaders) {
 
         drawGround(0.3, 24);
 
-        if (renderMode === 0) {
-            mode = gl.LINES;
-            drawTank();
-            drawTomatoes();
-        } else {
+        if (renderMode != 0) {
             mode = gl.TRIANGLES;
             drawTank();
-            mode = gl.LINES;
-            gl.uniform4fv(gl.getUniformLocation(program, "u_color"), [0, 0, 0, 1]);
-            gl.lineWidth(2.0);
-            drawTank();
-            drawTomatoes();
         }
+
+        mode = gl.LINES;
+        // gl.lineWidth(0.5);
+        drawTank();
+        drawTomatoes();
     }
 
     // --- Renderização ---
