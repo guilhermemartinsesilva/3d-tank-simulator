@@ -277,6 +277,7 @@ let cannonTipPosition = vec3([0, 0, 0]); // Posição da boca do canhão no mund
 let cannonDirection = vec3([0, 0, 1]);
 let currentViewInverse = MV.mat4();
 
+let sceneGraph = null;
 let tomatoModel = null;
 
 let gl;
@@ -341,7 +342,6 @@ function spawnTarget() {
         radius: targetRadius
     };
 }
-
 
 function checkCollisions() {
     if (!isGameModeActive || !currentTarget) return;
@@ -474,7 +474,7 @@ function loadNode(node, path="/", draw_mode=null) {
             throw new Error(`Node color is invalid: ${currentPath}`);
         }
 
-        setColor(color)
+        draw_mode ? gl.uniform4fv(gl.getUniformLocation(program, "u_color"), color) : setColor(color)
     }
 
     if(currentPath.toUpperCase() == "/TANK/") {
@@ -544,33 +544,45 @@ function getNode(target, node, currentPath="/") {
     return null;
 }
 
-async function loadDefaultTankParameters() {
+function insertChildNode(node, childNode) {
+    if(typeof node === "string") {
+        return;
+    }
+
+    node["children"].push(childNode);
+}
+
+async function loadSceneGraph() {
     return await loadJSONFile("scene.json").then(sceneData => {
-        tankModel = getNode("/SCENE/TANK/", sceneData);
-
-        let tankPosTransf = getNodeTransformation(tankModel, {"type": "translation"});
-        
-        tankPos = tankPosTransf["value"];
-        
-        let tankRotTransf = getNodeTransformation(tankModel, {"type": "rotation", "axis": "Y"});
-        
-        tankDir = tankRotTransf["value"];
-        
-        let turretNode = getNode("/TANK/TURRET/", tankModel);
-        let turretRotTransf = getNodeTransformation(turretNode, {"type": "rotation", "axis": "Y"});
-        
-        rb = turretRotTransf["value"];
-        
-        let barrelNode = getNode("/TANK/TURRET/CANNON/", tankModel);
-        let barrelRotTransf = getNodeTransformation(barrelNode, {"type": "rotation", "axis": "X"});
-        
-        rc = barrelRotTransf["value"];
-
-        let leftWheel0Node = getNode("/TANK/WHEEL_LEFT_0/", tankModel);
-        let leftWheel0RotTransf = getNodeTransformation(leftWheel0Node, {"type": "rotation", "axis": "X"});
-
-        rg = leftWheel0RotTransf["value"];
+        sceneGraph = sceneData;
     });
+}
+
+function loadDefaultTankParameters() {
+    tankModel = JSON.parse(JSON.stringify(getNode("/SCENE/TANK/", sceneGraph)));
+
+    let tankPosTransf = getNodeTransformation(tankModel, {"type": "translation"});
+    
+    tankPos = tankPosTransf["value"];
+    
+    let tankRotTransf = getNodeTransformation(tankModel, {"type": "rotation", "axis": "Y"});
+    
+    tankDir = tankRotTransf["value"];
+    
+    let turretNode = getNode("/TANK/TURRET/", tankModel);
+    let turretRotTransf = getNodeTransformation(turretNode, {"type": "rotation", "axis": "Y"});
+    
+    rb = turretRotTransf["value"];
+    
+    let barrelNode = getNode("/TANK/TURRET/CANNON/", tankModel);
+    let barrelRotTransf = getNodeTransformation(barrelNode, {"type": "rotation", "axis": "X"});
+    
+    rc = barrelRotTransf["value"];
+
+    let leftWheel0Node = getNode("/TANK/WHEEL_LEFT_0/", tankModel);
+    let leftWheel0RotTransf = getNodeTransformation(leftWheel0Node, {"type": "rotation", "axis": "X"});
+
+    rg = leftWheel0RotTransf["value"];
 }
 
 function updateTankParameters() {
@@ -603,7 +615,14 @@ function updateTankParameters() {
 }
 
 function getDynamicView() {
-    const cameraPos = calculateCameraPosition(cameraTheta, cameraGamma, cameraDistance);
+    const orbitOffset = calculateCameraPosition(cameraTheta, cameraGamma, cameraDistance);
+    
+    const cameraPos = vec3([
+        tankPos[0] + orbitOffset[0],
+        tankPos[1] + orbitOffset[1],
+        tankPos[2] + orbitOffset[2]
+    ]);
+    
     // O alvo da câmara é a posição atual do tanque
     const lookAtTarget = vec3([tankPos[0], cameraTargetY, tankPos[2]]);
     
@@ -644,17 +663,25 @@ function calculateCameraPosition(theta, gamma, distance) {
 
 // --- Chão xadrez ---
 function drawGround(tile_size, num_tiles) {
+    let groundModel = JSON.parse(JSON.stringify(getNode("/SCENE/GROUND/", sceneGraph)));
+
+    let template = {"name": "GROUND_TILE", "transformations": [], "children": ["CUBE"]};
+    
     for (let i = -num_tiles / 2; i < num_tiles / 2; i++) {
         for (let j = -num_tiles / 2; j < num_tiles / 2; j++) {
-            pushMatrix();
-            multTranslation([i * tile_size, -0.01, j * tile_size]);
-            multScale([tile_size, 0.01, tile_size]);
-            gl.uniform4fv(gl.getUniformLocation(program, "u_color"), ((i + j) % 2 === 0) ? [0.8, 0.8, 0.8, 1] : [0.4, 0.4, 0.4, 1]);
-            uploadModelView();
-            CUBE.draw(gl, program, gl.TRIANGLES);
-            popMatrix();
+            let tile = JSON.parse(JSON.stringify(template));
+
+            tile["name"] += `_${i}_${j}`;
+
+            tile["transformations"].push({"type": "translation", "value": [i * tile_size, -0.01, j * tile_size]});
+            tile["transformations"].push({"type": "scale", "value": [tile_size, 0.01, tile_size]});
+            tile["color"] = ((i + j) % 2 === 0) ? [0.8, 0.8, 0.8, 1] : [0.4, 0.4, 0.4, 1];
+
+            insertChildNode(groundModel, tile);
         }
     }
+
+    loadNode(groundModel, "/", gl.TRIANGLES);
 }
 
 function drawTarget() {
@@ -693,12 +720,10 @@ function drawTarget() {
 // --- Tanque completo ---
 function drawTank() {
     if(tankModel == null) {
-        loadDefaultTankParameters().then(() => {
-            loadNode(tankModel);
-        });
-    } else {
-        loadNode(tankModel);
+        loadDefaultTankParameters();
     }
+
+    loadNode(tankModel);
 }
 
 function drawTomatoes() {
@@ -707,17 +732,13 @@ function drawTomatoes() {
     }
 
     if (!tomatoModel) {
-        loadJSONFile("scene.json").then(sceneData => getNode("/SCENE/TOMATO/BODY/", sceneData))
-            .then(model => {
-                tomatoModel = model;
-                return tomatoModel;
-            });
+        tomatoModel = getNode("/SCENE/TOMATO/", sceneGraph)
     }
 
     for (let t of tomatoes) {
         const tomatoInstance = JSON.parse(JSON.stringify(tomatoModel));
 
-        const tomatoPos = getNodeTransformation(tomatoInstance, {"type": "translation"});
+        const tomatoPos = getNodeTransformation(getNode("/TOMATO/BODY/", tomatoInstance), {"type": "translation"});
         updateNodeTransformation(tomatoPos, {"type": "translation", "value": t.pos});
 
         loadNode(tomatoInstance, "/", gl.TRIANGLES);
@@ -745,7 +766,7 @@ function drawScene() {
 }
 
 // Posição inicial do Tanque: Centro do chassis é [0, 0.5, 0] para ficar no chão (Y=0)
-function setup(shaders) {
+async function setup(shaders) {
     canvas = document.getElementById("gl-canvas");
 
     /** @type WebGL2RenderingContext */
@@ -772,24 +793,27 @@ function setup(shaders) {
         4: lookAt(vec3([0, 0.4, 3.5]), vec3([0, 0.4, 0]), vec3([0, 1, 0]))
     };
 
+    
     canvas.onwheel = function(event) {
         event.preventDefault(); // Evita scroll da página
         const zoomFactor = event.deltaY * 0.005; 
         zoom = Math.max(0.1, zoom + zoomFactor); // Limite mínimo de zoom
     }
-
+    
     let controller = KeyController.getInstance();
-
+    
     document.addEventListener("keydown", (event) => {
         controller.activateKey(event.key);
     });
-
+    
     document.addEventListener("keyup", (event) => {
         controller.deactivateKey(event.key);
     });
-
-    window.requestAnimationFrame(render);
-
+    
+    await loadSceneGraph().then(() => {
+        window.requestAnimationFrame(render);
+    });
+    
     // --- Renderização ---
     function render() {
         window.requestAnimationFrame(render);
