@@ -27,8 +27,8 @@ function startGame() {
     isGameModeActive = true;
     score = 0;
 
-    document.getElementById("start-button").textContent = "Encerrar Jogo";
-    document.getElementById("game-score").textContent = `Pontuação: 0`;
+    document.getElementById("start-button").textContent = "End Game (X)";
+    document.getElementById("game-score").textContent = `Score: 0`;
     spawnTarget();
 }
 
@@ -37,7 +37,7 @@ function endGame() {
 
     isGameModeActive = false;
     currentTarget = null;
-    document.getElementById("start-button").textContent = "Iniciar Jogo";
+    document.getElementById("start-button").textContent = "Start Game (X)";
 }
 
 document.getElementById("start-button").addEventListener("click", () => {
@@ -100,7 +100,7 @@ function checkCollisions() {
         
         // Aumenta a pontuação
         score++;
-        document.getElementById("game-score").textContent = `Pontuação: ${score}`;
+        document.getElementById("game-score").textContent = `Score: ${score}`;
         
         // Gera um novo alvo
         spawnTarget();
@@ -258,9 +258,16 @@ class KeyController {
             "runOnce": true
         },
         'Z': {"command": () => {
+                const startOffset = 0.57; // Ajuste pequeno para garantir que começa no canhão
+                    
+                const startPos = vec3([
+                    cannonTipPosition[0] - cannonDirection[0] * startOffset,
+                    cannonTipPosition[1] - cannonDirection[1] * startOffset,
+                    cannonTipPosition[2] - cannonDirection[2] * startOffset
+                ]);
                 // Usa a posição e direção do canhão que foram calculadas
                 tomatoes.push({
-                    pos: vec3([...cannonTipPosition]), // Trabalha com cópia em coordenadas globais
+                    pos: startPos, // Trabalha com cópia em coordenadas globais
                     vel: vec3([
                         cannonDirection[0] * tomatoSpeed * speedMultiplier,
                         cannonDirection[1] * tomatoSpeed * speedMultiplier,
@@ -591,9 +598,14 @@ function setup(shaders) {
         4: lookAt(vec3([0, 0.4, 3.5]), vec3([0, 0.4, 0]), vec3([0, 1, 0]))
     };
 
+    const cameraTargetY = 0.4;
     function getDynamicView() {
         const cameraPos = calculateCameraPosition(cameraTheta, cameraGamma, cameraDistance);
-        return lookAt(cameraPos, vec3([0, 0.4, 0]), vec3([0, 1, 0]));
+        // O alvo da câmara é a posição atual do tanque
+        const lookAtTarget = vec3([tankPos[0], cameraTargetY, tankPos[2]]);
+        
+        // lookAt(posição da câmara, alvo, up)
+        return lookAt(cameraPos, lookAtTarget, vec3([0, 1, 0]));
     }
 
     const targetPoint = [0, 0.4, 0, 1];
@@ -601,8 +613,9 @@ function setup(shaders) {
     function getView4Matrix() {
         const dynamicView = getDynamicView();
         if (!view4Oblique) return dynamicView;
+        const tankTarget = [tankPos[0], cameraTargetY, tankPos[2], 1];
 
-        const targetInView = MV.mult(dynamicView, targetPoint);
+        const targetInView = MV.mult(dynamicView, tankTarget);
         const zRef = targetInView[2];
         const compensation = MV.translate([-lambdaX * zRef, -lambdaY * zRef, 0]);
         return MV.mult(compensation, dynamicView);
@@ -666,19 +679,33 @@ function setup(shaders) {
     function drawTarget() {
         if (!currentTarget) return;
         pushMatrix();
-        // Usa a posição gerada em spawnTarget
+        multTranslation(currentTarget.pos);
+        multRotationX(90);
+        multRotationY(90);
+        multScale([currentTarget.radius * 0.5, currentTarget.radius * 0.11, currentTarget.radius * 0.5]);
+        setColor([1, 0, 0, 1]);
+        uploadModelView();
+        CYLINDER.draw(gl, program, mode);
+        popMatrix();
+    
+        pushMatrix();
         multTranslation(currentTarget.pos); 
         multRotationX(90);
         multRotationY(90);
-        multScale([currentTarget.radius, currentTarget.radius, currentTarget.radius]); 
-        
-        // Cor vermelha do tomate
-        setColor([1, 0, 0, 1]); 
-        
-        // Desenha uma esfera
+        multScale([currentTarget.radius * 0.8, currentTarget.radius * 0.1, currentTarget.radius * 0.8]); 
+        setColor([1, 1, 1, 1]); 
         uploadModelView();
         CYLINDER.draw(gl, program, mode);
-        
+        popMatrix();
+    
+        pushMatrix();
+        multTranslation(currentTarget.pos);
+        multRotationX(90);
+        multRotationY(90);
+        multScale([currentTarget.radius * 1.1, currentTarget.radius * 0.09, currentTarget.radius * 1.1]);
+        setColor([1, 0, 0, 1]);
+        uploadModelView();
+        CYLINDER.draw(gl, program, mode);
         popMatrix();
     }
 
