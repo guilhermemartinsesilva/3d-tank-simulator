@@ -420,6 +420,10 @@ function loadNode(node, path="/") {
 
     let color = node["color"];
 
+    if(!node["transformations"] || typeof node["transformations"] != "object") {
+        throw new Error(`Node transformations is not an object: ${currentPath}`);
+    }
+
     for(let t of node["transformations"]) {
         let type = t["type"]
         let value = t["value"]
@@ -428,6 +432,7 @@ function loadNode(node, path="/") {
             case "TRANSLATION":
                 multTranslation(value);
                 break;
+            
             case "ROTATION": 
                 switch(t["axis"].toUpperCase()) {
                     case "X":
@@ -449,6 +454,10 @@ function loadNode(node, path="/") {
     }
     
     if(color) {
+        if(typeof color != "object" || color.length != 4) {
+            throw new Error(`Node color is invalid: ${currentPath}`);
+        }
+
         setColor(color)
     }
 
@@ -456,7 +465,7 @@ function loadNode(node, path="/") {
         case "/TANK/":
             tankMatrix = modelView().slice();
             break;
-        case "/TANK/TURRET/CANNON/TIP/":
+        case "/TANK/TURRET/CANNON/BARREL/":
             const cannonMatrix = modelView(); // matriz acumulada até à boca do canhão
             const modelMatrix = MV.mult(currentViewInverse, cannonMatrix); // remove componente da view
 
@@ -469,6 +478,10 @@ function loadNode(node, path="/") {
     }
     
     let children = node["children"];
+
+    if(!children || typeof children != "object") {
+        throw new Error(`Node children is not an object: ${currentPath}`);
+    }
 
     if(children.length != 0) {
         for(let n of children) {
@@ -545,7 +558,7 @@ async function loadDefaultTankParameters() {
         
         rb = turretRotTransf["value"];
         
-        let barrelNode = getNode("/TANK/TURRET/CANNON/BARREL/", tankModel);
+        let barrelNode = getNode("/TANK/TURRET/CANNON/", tankModel);
         let barrelRotTransf = getNodeTransformation(barrelNode, {"type": "rotation", "axis": "X"});
         
         rc = barrelRotTransf["value"];

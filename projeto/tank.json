@@ -735,8 +735,7 @@
         },
         {
             "name": "DOME_CYLINDER",
-            "transformations": [{"type": "translation", "value": [0, 0.12, 0]},
-                                {"type": "translation", "value": [0, 0.15, 0]},
+            "transformations": [{"type": "translation", "value": [0, 0.27, 0]},
                                 {"type": "scale", "value": [0.1, 0.028, 0.1]}],
             "children": ["CYLINDER"]
         },
@@ -766,7 +765,7 @@
                                     {"type": "rotation", "axis": "X", "value": 90},
                                     {"type": "scale", "value": [0.05, 0.11, 0.05]}],
                 "color": [0.1, 0.1, 0.1, 1],
-                "children": "TORUS"
+                "children": ["TORUS"]
             }]
         }]
     }]
