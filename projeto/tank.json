@@ -76,7 +76,7 @@
     },
     {
         "name": "WHEEL_LEFT_0",
-        "transformations": [{"type": "translation", "value": [-0.75, -0.08, 0.48]},
+        "transformations": [{"type": "translation", "value": [-0.75, -0.08, -0.48]},
                             {"type": "rotation", "axis": "Z", "value": 0},
                             {"type": "rotation", "axis": "X", "value": 90}],
         "children": [{
@@ -182,7 +182,7 @@
     },
     {
         "name": "WHEEL_LEFT_1",
-        "transformations": [{"type": "translation", "value": [-0.45, -0.08, 0.48]},
+        "transformations": [{"type": "translation", "value": [-0.45, -0.08, -0.48]},
                             {"type": "rotation", "axis": "Z", "value": 0},
                             {"type": "rotation", "axis": "X", "value": 90}],
         "children": [{
@@ -288,7 +288,7 @@
     },
     {
         "name": "WHEEL_LEFT_2",
-        "transformations": [{"type": "translation", "value": [-0.15, -0.08, 0.48]},
+        "transformations": [{"type": "translation", "value": [-0.15, -0.08, -0.48]},
                             {"type": "rotation", "axis": "Z", "value": 0},
                             {"type": "rotation", "axis": "X", "value": 90}],
         "children": [{
@@ -394,7 +394,7 @@
     },
     {
         "name": "WHEEL_LEFT_3",
-        "transformations": [{"type": "translation", "value": [0.15, -0.08, 0.48]},
+        "transformations": [{"type": "translation", "value": [0.15, -0.08, -0.48]},
                             {"type": "rotation", "axis": "Z", "value": 0},
                             {"type": "rotation", "axis": "X", "value": 90}],
         "children": [{
@@ -500,7 +500,7 @@
     },
     {
         "name": "WHEEL_LEFT_4",
-        "transformations": [{"type": "translation", "value": [0.45, -0.08, 0.48]},
+        "transformations": [{"type": "translation", "value": [0.45, -0.08, -0.48]},
                             {"type": "rotation", "axis": "Z", "value": 0},
                             {"type": "rotation", "axis": "X", "value": 90}],
         "children": [{
@@ -606,7 +606,7 @@
     },
     {
         "name": "WHEEL_LEFT_5",
-        "transformations": [{"type": "translation", "value": [0.75, -0.08, 0.48]},
+        "transformations": [{"type": "translation", "value": [0.75, -0.08, -0.48]},
                             {"type": "rotation", "axis": "Z", "value": 0},
                             {"type": "rotation", "axis": "X", "value": 90}],
         "children": [{
