@@ -277,6 +277,8 @@ let cannonTipPosition = vec3([0, 0, 0]); // Posição da boca do canhão no mund
 let cannonDirection = vec3([0, 0, 1]);
 let currentViewInverse = MV.mat4();
 
+let tomatoModel = null;
+
 let gl;
 let program;
 let mode;
@@ -393,22 +395,22 @@ function setColor(color) {
     }
 }
 
-function loadNode(node, path="/") {
+function loadNode(node, path="/", draw_mode=null) {
     if(typeof node === "string") {
         uploadModelView();
 
         switch(node.toUpperCase()) {
             case "CUBE":
-                CUBE.draw(gl, program, mode);
+                CUBE.draw(gl, program, draw_mode ? draw_mode : mode);
                 break;
             case "CYLINDER":
-                CYLINDER.draw(gl, program, mode);
+                CYLINDER.draw(gl, program, draw_mode ? draw_mode : mode);
                 break;
             case "SPHERE":
-                SPHERE.draw(gl, program, mode);
+                SPHERE.draw(gl, program, draw_mode ? draw_mode : mode);
                 break;
             case "TORUS":
-                TORUS.draw(gl, program, mode);
+                TORUS.draw(gl, program, draw_mode ? draw_mode : mode);
                 break;
         }
 
@@ -487,7 +489,7 @@ function loadNode(node, path="/") {
 
     if(children.length != 0) {
         for(let n of children) {
-            loadNode(n, currentPath);
+            loadNode(n, currentPath, draw_mode);
         }
     }
 
@@ -543,15 +545,14 @@ function getNode(target, node, currentPath="/") {
 }
 
 async function loadDefaultTankParameters() {
-    return await loadJSONFile("tank.json").then(tankData => {
-        tankModel = tankData;
+    return await loadJSONFile("scene.json").then(sceneData => {
+        tankModel = getNode("/SCENE/TANK/", sceneData);
 
-        let tankNode = getNode("/TANK/", tankModel);
-        let tankPosTransf = getNodeTransformation(tankNode, {"type": "translation"});
+        let tankPosTransf = getNodeTransformation(tankModel, {"type": "translation"});
         
         tankPos = tankPosTransf["value"];
         
-        let tankRotTransf = getNodeTransformation(tankNode, {"type": "rotation", "axis": "Y"});
+        let tankRotTransf = getNodeTransformation(tankModel, {"type": "rotation", "axis": "Y"});
         
         tankDir = tankRotTransf["value"];
         
@@ -565,7 +566,7 @@ async function loadDefaultTankParameters() {
         
         rc = barrelRotTransf["value"];
 
-        let leftWheel0Node = getNode(`/TANK/WHEEL_LEFT_0/`, tankModel);
+        let leftWheel0Node = getNode("/TANK/WHEEL_LEFT_0/", tankModel);
         let leftWheel0RotTransf = getNodeTransformation(leftWheel0Node, {"type": "rotation", "axis": "X"});
 
         rg = leftWheel0RotTransf["value"];
@@ -701,36 +702,26 @@ function drawTank() {
 }
 
 function drawTomatoes() {
-    for (let t of tomatoes) { 
-        pushMatrix(); 
-        multTranslation(t.pos); 
-        multScale([tomatoRadius, tomatoRadius, tomatoRadius]); 
-        // --- Corpo do tomate --- 
-        setColor([1, 0, 0, 1]); // vermelho tomate 
-        uploadModelView(); 
-        SPHERE.draw(gl, program, gl.TRIANGLES); 
-        // --- “Cabo” verde --- 
-        pushMatrix(); 
-        multTranslation([0, 0.8, 0]); 
-        multScale([0.1, 0.3, 0.1]); 
-        setColor([0, 0.5, 0, 1]); // verde escuro 
-        uploadModelView(); 
-        CYLINDER.draw(gl, program, gl.TRIANGLES); 
-        popMatrix(); 
-        
-        // --- Folhinhas --- 
-        for (let i = 0; i < 5; i++) {
-            pushMatrix(); 
-            multRotationY(i * 72); 
-            multTranslation([0.2, 0.75, 0]); 
-            multScale([0.25, 0.02, 0.1]); 
-            setColor([0, 0.6, 0.1, 1]); 
-            uploadModelView(); 
-            CUBE.draw(gl, program, gl.TRIANGLES); 
-            popMatrix(); 
-        } 
-        popMatrix(); 
-    } 
+    if (tomatoes.length === 0) {
+        return;
+    }
+
+    if (!tomatoModel) {
+        loadJSONFile("scene.json").then(sceneData => getNode("/SCENE/TOMATO/BODY/", sceneData))
+            .then(model => {
+                tomatoModel = model;
+                return tomatoModel;
+            });
+    }
+
+    for (let t of tomatoes) {
+        const tomatoInstance = JSON.parse(JSON.stringify(tomatoModel));
+
+        const tomatoPos = getNodeTransformation(tomatoInstance, {"type": "translation"});
+        updateNodeTransformation(tomatoPos, {"type": "translation", "value": t.pos});
+
+        loadNode(tomatoInstance, "/", gl.TRIANGLES);
+    }
 }
 
 function drawScene() {
@@ -844,6 +835,7 @@ function setup(shaders) {
                 ? perspective(fov, aspect, 0.01, 50)
                 : ortho(-aspect * zoom, aspect * zoom, -zoom, zoom, 0.01, 50);
             uploadProjection();
+
             pushMatrix(); // Salva a matriz de identidade
             loadMatrix(views[1]);
             multTranslation([-tankPos[0], -tankPos[1], -tankPos[2]]); // Move o centro de coordenadas para o tanque
@@ -855,6 +847,7 @@ function setup(shaders) {
             mProjection = usePerspective
                 ? perspective(fov, aspect, 0.01, 50)
                 : ortho(-aspect * zoom, aspect * zoom, -zoom, zoom, 0.01, 50);
+
             uploadProjection();
             pushMatrix();
             loadMatrix(views[2]);
@@ -880,7 +873,6 @@ function setup(shaders) {
             mProjection = view4Oblique ? MV.mult(baseProjection, obliqueMatrix) : baseProjection;
             uploadProjection();
             
-            // 1. Inicia sempre com a vista dinâmica (Axonométrica) ou compensada para oblíqua
             loadMatrix(getView4Matrix());
             
             drawScene();
