@@ -128,8 +128,6 @@ const alphaRad = Math.PI / 4;
 const lambdaX = rho * Math.cos(alphaRad);
 const lambdaY = rho * Math.sin(alphaRad);
 
-// const TANK_COLOUR = [153/255, 128/255, 77/255, 1]; // Cor do tanque
-
 // Matriz de Cisalhamento para Obliqua
 const obliqueMatrix = MV.mat4(
     1, 0, lambdaX, 0,
@@ -431,6 +429,18 @@ function loadNode(node, path="/") {
         switch(type.toUpperCase()) {
             case "TRANSLATION":
                 multTranslation(value);
+
+                if(currentPath.toUpperCase() == "/TANK/TURRET/CANNON/TIP/") {
+                    const cannonMatrix = modelView(); // matriz acumulada até à boca do canhão
+                    const modelMatrix = MV.mult(currentViewInverse, cannonMatrix); // remove componente da view
+
+                    // Posição: extrai da matriz (coluna 3)
+                    cannonTipPosition = [modelMatrix[0][3], modelMatrix[1][3], modelMatrix[2][3]];
+
+                    const forwardVec = MV.mult(modelMatrix, [0, 0, -1, 0]);
+                    cannonDirection = MV.normalize([-forwardVec[0], -forwardVec[1], -forwardVec[2]]);
+                }
+
                 break;
             
             case "ROTATION": 
@@ -461,20 +471,8 @@ function loadNode(node, path="/") {
         setColor(color)
     }
 
-    switch(currentPath.toUpperCase()) {
-        case "/TANK/":
-            tankMatrix = modelView().slice();
-            break;
-        case "/TANK/TURRET/CANNON/BARREL/":
-            const cannonMatrix = modelView(); // matriz acumulada até à boca do canhão
-            const modelMatrix = MV.mult(currentViewInverse, cannonMatrix); // remove componente da view
-
-            // Posição: extrai da matriz (coluna 3)
-            cannonTipPosition = [modelMatrix[0][3], modelMatrix[1][3], modelMatrix[2][3]];
-
-            const forwardVec = MV.mult(modelMatrix, [0, 0, -1, 0]);
-            cannonDirection = MV.normalize([-forwardVec[0], -forwardVec[1], -forwardVec[2]]);
-            break;
+    if(currentPath.toUpperCase() == "/TANK/") {
+        tankMatrix = modelView().slice();
     }
     
     let children = node["children"];
@@ -636,8 +634,6 @@ function setup(shaders) {
         // lookAt(posição da câmara, alvo, up)
         return lookAt(cameraPos, lookAtTarget, vec3([0, 1, 0]));
     }
-
-    const targetPoint = [0, 0.4, 0, 1];
 
     function getView4Matrix() {
         const dynamicView = getDynamicView();
