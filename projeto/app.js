@@ -583,9 +583,9 @@ function updateTankParameters() {
     let turretRotTransf = getNodeTransformation(turretNode, {"type": "rotation", "axis": "Y"});
     updateNodeTransformation(turretRotTransf, {"type": "rotation", "axis": "Y", "value": rb});
 
-    let barrelNode = getNode("/TANK/TURRET/CANNON/BARREL/", tankModel);
-    let barrelRotTransf = getNodeTransformation(barrelNode, {"type": "rotation", "axis": "X"});
-    updateNodeTransformation(barrelRotTransf, {"type": "rotation", "axis": "X", "value": rc});
+    let cannonNode = getNode("/TANK/TURRET/CANNON/", tankModel);
+    let cannonRotTransf = getNodeTransformation(cannonNode, {"type": "rotation", "axis": "X"});
+    updateNodeTransformation(cannonRotTransf, {"type": "rotation", "axis": "X", "value": rc});
 
     for(let i=0; i<6; i++) {
         let leftWheelNode = getNode(`/TANK/WHEEL_LEFT_${i}/`, tankModel);
