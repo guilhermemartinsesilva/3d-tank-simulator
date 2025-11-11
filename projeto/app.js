@@ -81,13 +81,13 @@ class KeyController {
             "runOnce": false
         },
         'O': {"command": () => { // gira o tanque para a esquerda
-                tankDir += 1 * speedMultiplier;
+                tankDir += 1.5 * speedMultiplier;
                 updateTankParameters();
             },
             "runOnce": false
         },
         'P': {"command": () => { // gira o tanque para a direita
-                tankDir -= 1 * speedMultiplier;
+                tankDir -= 1.5 * speedMultiplier;
                 updateTankParameters();
             }, 
             "runOnce": false
@@ -105,13 +105,13 @@ class KeyController {
             "runOnce": false
         },
         'A': {"command": () => {
-                rb += 1 * speedMultiplier; // roda cabine para a esquerda
+                rb += 2 * speedMultiplier; // roda cabine para a esquerda
                 updateTankParameters();
             },
             "runOnce": false
         },
         'D': {"command": () => {
-                rb -= 1 * speedMultiplier; // roda cabine para a direita
+                rb -= 2 * speedMultiplier; // roda cabine para a direita
                 updateTankParameters();
             },
             "runOnce": false
@@ -163,6 +163,12 @@ class KeyController {
             },
             "runOnce": true
         },
+        '+': {"command": () => {
+            if (tankSpeed < 0.5) tankSpeed += 0.005;
+        }},
+        '-': {"command": () => {
+            if (tankSpeed > 0.05) tankSpeed -= 0.005;
+        }},
         "ARROWUP": {"command": () => {
                 cameraGamma += 2 * speedMultiplier;
             },
