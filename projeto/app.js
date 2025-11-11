@@ -8,9 +8,9 @@ import * as SPHERE from '../../libs/objects/sphere.js';
 import * as TORUS from '../../libs/objects/torus.js';
 import * as MV from '../../libs/MV.js';
 import { vec3 } from "../libs/MV.js";
+import { loadJSONFile } from "../../libs/utils.js";
 
 // Multi / single viewport control
-let mode;
 let multiView = true; // start with 4 viewports
 let activeView = 2;   // when in single view, which camera to use (1..4)
 let view4Oblique = true; // toggle axonometric/oblique for view 4 with '8'
@@ -19,6 +19,7 @@ let renderMode = 1;
 let cameraTheta = 45;
 let cameraGamma = 35; 
 let cameraDistance = 10;
+let tankModel = null;
 
 let showKeysPanel = true; // começa visível
 
@@ -29,7 +30,7 @@ const alphaRad = Math.PI / 4;
 const lambdaX = rho * Math.cos(alphaRad);
 const lambdaY = rho * Math.sin(alphaRad);
 
-const TANK_COLOUR = [153/255, 128/255, 77/255, 1]; // Cor do tanque
+// const TANK_COLOUR = [153/255, 128/255, 77/255, 1]; // Cor do tanque
 
 // Matriz de Cisalhamento para Obliqua
 const obliqueMatrix = MV.mat4(
@@ -258,19 +259,114 @@ let cannonTipPosition = vec3([0, 0, 0]); // Posição da boca do canhão no mund
 let cannonDirection = vec3([0, 0, 1]);
 let currentViewInverse = MV.mat4();
 
+let gl;
+let program;
+let mode;
+
+function uploadMatrix(name, m) {
+    gl.uniformMatrix4fv(gl.getUniformLocation(program, name), false, flatten(m));
+}
+
+function uploadProjection() { uploadMatrix("u_projection", mProjection); }
+function uploadModelView() { uploadMatrix("u_model_view", modelView()); }
+
+function setColor(color) {
+    if(mode == gl.TRIANGLES) {
+        gl.uniform4fv(gl.getUniformLocation(program, "u_color"), color);
+    } else {
+        gl.uniform4fv(gl.getUniformLocation(program, "u_color"), [0.05, 0.05, 0.05, 1]);
+    }
+}
+
+function loadNode(node) {
+    if(typeof node === "string") {
+        uploadModelView();
+
+        switch(node.toUpperCase()) {
+            case "CUBE":
+                CUBE.draw(gl, program, mode);
+                break;
+            case "CYLINDER":
+                CYLINDER.draw(gl, program, mode);
+                break;
+            case "SPHERE":
+                SPHERE.draw(gl, program, mode);
+                break;
+            case "TORUS":
+                TORUS.draw(gl, program, mode);
+                break;
+        }
+
+        return;
+    }
+
+    pushMatrix();
+
+    let name = node["name"];
+    let color = node["color"];
+
+    for(let t of node["transformations"]) {
+        let type = t["type"]
+        let value = t["value"]
+
+        switch(type.toUpperCase()) {
+            case "TRANSLATION":
+                multTranslation(value);
+                break;
+            case "ROTATION": 
+                switch(t["axis"].toUpperCase()) {
+                    case "X":
+                        multRotationX(value);
+                        break;
+                    case "Y":
+                        multRotationY(value);
+                        break;
+                    case "Z":
+                        multRotationZ(value);
+                        break;
+                };
+                break;
+
+            case "SCALE":
+                multScale(value);
+                break;
+        }
+    }
+    
+    if(color) {
+        setColor(color)
+    }
+
+    switch(name.toUpperCase()) {
+        case "TANK":
+            tankMatrix = modelView().slice();
+            break;
+    }
+    
+    let children = node["children"];
+
+    if(children.length != 0) {
+        for(let n of children) {
+            loadNode(n);
+        }
+    }
+
+    popMatrix();
+}
+
 // Posição inicial do Tanque: Centro do chassis é [0, 0.5, 0] para ficar no chão (Y=0)
 function setup(shaders) {
     let canvas = document.getElementById("gl-canvas");
 
     /** @type WebGL2RenderingContext */
-    let gl = setupWebGL(canvas);
-    let program = buildProgramFromSources(gl, shaders["shader.vert"], shaders["shader.frag"]);
+    gl = setupWebGL(canvas);
+    program = buildProgramFromSources(gl, shaders["shader.vert"], shaders["shader.frag"]);
     mode = gl.LINES; 
 
     resize_canvas();
     window.addEventListener("resize", resize_canvas);
 
-    gl.clearColor(128/255, 153/255, 178/255, 1.0);
+    gl.clearColor(0.5, 0.6, 0.7, 1.0);
     gl.enable(gl.DEPTH_TEST);
 
     CUBE.init(gl);
@@ -328,12 +424,6 @@ function setup(shaders) {
         gl.viewport(0, 0, canvas.width, canvas.height);
     }
 
-    function uploadMatrix(name, m) {
-        gl.uniformMatrix4fv(gl.getUniformLocation(program, name), false, flatten(m));
-    }
-
-    function uploadProjection() { uploadMatrix("u_projection", mProjection); }
-    function uploadModelView() { uploadMatrix("u_model_view", modelView()); }
 
     function calculateCameraPosition(theta, gamma, distance) {
         // Converte ângulos para radianos
@@ -346,14 +436,6 @@ function setup(shaders) {
         const z = distance * Math.cos(gammaRad) * Math.cos(thetaRad);
         
         return vec3([x, y, z]);
-    }
-
-    function setColor(color) {
-        if(mode == gl.TRIANGLES) {
-            gl.uniform4fv(gl.getUniformLocation(program, "u_color"), color);
-        } else {
-            gl.uniform4fv(gl.getUniformLocation(program, "u_color"), [0.05, 0.05, 0.05, 1]);
-        }
     }
 
     // --- Chão xadrez melhorado ---
@@ -372,271 +454,276 @@ function setup(shaders) {
         }
     }
 
-        // --- Lagartas do tanque ---
-    function drawTrackSegment() {
-        // Segmento individual da lagarta (retângulo achatado)
-        pushMatrix();
-        multScale([0.35, 0.01, 0.15]); // Comprimento, altura, largura
-        setColor([0.2, 0.2, 0.2, 1]);
-        uploadModelView();
-        CUBE.draw(gl, program, mode);
-        popMatrix();
-    }
+    // --- Lagartas do tanque ---
+    // function drawTrackSegment() {
+    //     // Segmento individual da lagarta (retângulo achatado)
+    //     pushMatrix();
+    //     multScale([0.35, 0.01, 0.15]); // Comprimento, altura, largura
+    //     setColor([0.2, 0.2, 0.2, 1]);
+    //     uploadModelView();
+    //     CUBE.draw(gl, program, mode);
+    //     popMatrix();
+    // }
 
 
-    function drawTrack(side) {
-        // side: 1 para direito, -1 para esquerdo
-        const trackZ = 0.48 * side;
-        const trackY = -0.03; // Posição vertical da lagarta
+    // function drawTrack(side) {
+    //     // side: 1 para direito, -1 para esquerdo
+    //     const trackZ = 0.48 * side;
+    //     const trackY = -0.03; // Posição vertical da lagarta
         
-        pushMatrix();
-        multTranslation([0, trackY + 0.08, trackZ]);
-        multScale([2.0, 0.01, 0.15]); // Comprimento, altura, largura
-        setColor([0.2, 0.2, 0.2, 1]);
-        uploadModelView();
-        CUBE.draw(gl, program, mode); 
-        popMatrix();
+    //     pushMatrix();
+    //     multTranslation([0, trackY + 0.08, trackZ]);
+    //     multScale([2.0, 0.01, 0.15]); // Comprimento, altura, largura
+    //     setColor([0.2, 0.2, 0.2, 1]);
+    //     uploadModelView();
+    //     CUBE.draw(gl, program, mode); 
+    //     popMatrix();
         
-        pushMatrix();
-        multTranslation([0, trackY - 0.18, trackZ]);
-        drawTrackSegment();
-        multScale([1.75, 0.01, 0.15]); // Comprimento, altura, largura
-        setColor([0.2, 0.2, 0.2, 1]);
-        uploadModelView();
-        CUBE.draw(gl, program, mode); 
-        popMatrix();
+    //     pushMatrix();
+    //     multTranslation([0, trackY - 0.18, trackZ]);
+    //     drawTrackSegment();
+    //     multScale([1.75, 0.01, 0.15]); // Comprimento, altura, largura
+    //     setColor([0.2, 0.2, 0.2, 1]);
+    //     uploadModelView();
+    //     CUBE.draw(gl, program, mode); 
+    //     popMatrix();
         
-        // Segmentos frontais (ligam superior e inferior)
-        pushMatrix();
-        multTranslation([-0.91, trackY - 0.05, trackZ]);
-        multRotationZ(-65);
-        multScale([0.29, 0.01, 0.15]); // Comprimento, altura, largura
-        setColor([0.2, 0.2, 0.2, 1]);
-        uploadModelView();
-        CUBE.draw(gl, program, mode); 
-        popMatrix();
+    //     // Segmentos frontais (ligam superior e inferior)
+    //     pushMatrix();
+    //     multTranslation([-0.91, trackY - 0.05, trackZ]);
+    //     multRotationZ(-65);
+    //     multScale([0.29, 0.01, 0.15]); // Comprimento, altura, largura
+    //     setColor([0.2, 0.2, 0.2, 1]);
+    //     uploadModelView();
+    //     CUBE.draw(gl, program, mode); 
+    //     popMatrix();
         
-        pushMatrix();
-        multTranslation([0.91, trackY - 0.05, trackZ]);
-        multRotationZ(65);
-        multScale([0.29, 0.01, 0.15]); // Comprimento, altura, largura
-        setColor([0.2, 0.2, 0.2, 1]);
-        uploadModelView();
-        CUBE.draw(gl, program, mode); 
-        popMatrix();
-        
-        
-    }
+    //     pushMatrix();
+    //     multTranslation([0.91, trackY - 0.05, trackZ]);
+    //     multRotationZ(65);
+    //     multScale([0.29, 0.01, 0.15]); // Comprimento, altura, largura
+    //     setColor([0.2, 0.2, 0.2, 1]);
+    //     uploadModelView();
+    //     CUBE.draw(gl, program, mode); 
+    //     popMatrix();   
+    // }
 
 
     // --- Roda melhorada ---
-    function drawWheel(isLeft) {
-        multRotationX(90);
+    // function drawWheel(isLeft) {
+    //     multRotationX(90);
         
-        // Aro da roda
-        pushMatrix();
-        multScale([0.18, 0.18, 0.18]);
-        setColor([97/255, 97/255, 97/255, 1]);
-        uploadModelView();
-        TORUS.draw(gl, program, mode);
-        popMatrix();
+    //     // Aro da roda
+    //     pushMatrix();
+    //     multScale([0.18, 0.18, 0.18]);
+    //     setColor([97/255, 97/255, 97/255, 1]);
+    //     uploadModelView();
+    //     TORUS.draw(gl, program, mode);
+    //     popMatrix();
 
-        // Centro da roda
-        pushMatrix();
-        multScale([0.13, 0.02, 0.13]);
-        setColor([65/255, 65/255, 65/255, 1]);
-        uploadModelView();
-        CYLINDER.draw(gl, program, mode);
-        // “Raios” (efeito de jante)
-        for (let i = 0; i < 5; i++) {
-            pushMatrix(); 
-            const offsetZ = isLeft ? -0.9 : 0.9;
-            multTranslation([0.2, offsetZ, 0.07]);
-            multRotationY(i * (360 / 5));  // 5 braços
-            multScale([0.08, 0.02, 0.02]);
-            setColor([85/255, 85/255, 85/255, 1]);
-            uploadModelView();
-            CUBE.draw(gl, program, mode);
-            popMatrix(); 
-        }
-        popMatrix();   
-    }
+    //     // Centro da roda
+    //     pushMatrix();
+    //     multScale([0.13, 0.02, 0.13]);
+    //     setColor([65/255, 65/255, 65/255, 1]);
+    //     uploadModelView();
+    //     CYLINDER.draw(gl, program, mode);
+    //     // “Raios” (efeito de jante)
+    //     for (let i = 0; i < 5; i++) {
+    //         pushMatrix(); 
+    //         const offsetZ = isLeft ? -0.9 : 0.9;
+    //         multTranslation([0.2, offsetZ, 0.07]);
+    //         multRotationY(i * (360 / 5));  // 5 braços
+    //         multScale([0.08, 0.02, 0.02]);
+    //         setColor([85/255, 85/255, 85/255, 1]);
+    //         uploadModelView();
+    //         CUBE.draw(gl, program, mode);
+    //         popMatrix(); 
+    //     }
+    //     popMatrix();   
+    // }
 
     // --- Base melhorada ---
-    function drawBase() {
-        setColor(TANK_COLOUR);
-        // Corpo principal da base
-        pushMatrix();
-        multScale([1.50, 0.25, 0.9]);
-        uploadModelView();
-        CUBE.draw(gl, program, mode);
-        popMatrix(); 
+    // function drawBase() {
+    //     setColor(TANK_COLOUR);
+    //     // Corpo principal da base
+    //     pushMatrix();
+    //     multScale([1.50, 0.25, 0.9]);
+    //     uploadModelView();
+    //     CUBE.draw(gl, program, mode);
+    //     popMatrix(); 
 
-        // Detalhes laterais
-        pushMatrix();
-        multTranslation([0, 0.1, 0.45]);
-        multScale([1.61, 0.1, 0.05]);
-        uploadModelView();
-        CUBE.draw(gl, program, mode);
-        popMatrix();
+    //     // Detalhes laterais
+    //     pushMatrix();
+    //     multTranslation([0, 0.1, 0.45]);
+    //     multScale([1.61, 0.1, 0.05]);
+    //     uploadModelView();
+    //     CUBE.draw(gl, program, mode);
+    //     popMatrix();
 
-        pushMatrix();
-        multTranslation([0, 0.1, -0.45]);
-        multScale([1.61, 0.1, 0.05]);
-        uploadModelView();
-        CUBE.draw(gl, program, mode);
-        popMatrix();
+    //     pushMatrix();
+    //     multTranslation([0, 0.1, -0.45]);
+    //     multScale([1.61, 0.1, 0.05]);
+    //     uploadModelView();
+    //     CUBE.draw(gl, program, mode);
+    //     popMatrix();
 
-        // Rodas
-        const wheelY = -0.08;
-        const wheelZ = 0.48;
-        const xPos = [-0.75, -0.45, -0.15, 0.15, 0.45, 0.75];
-        for (let x of xPos) {
-            // lado direito
-            pushMatrix();
-            multTranslation([x, wheelY, wheelZ]);
-            multRotationZ(rg);
-            drawWheel(false);
-            popMatrix();
-            // lado esquerdo
-            pushMatrix();
-            multTranslation([x, wheelY, -wheelZ]);
-            multRotationZ(rg);
-            drawWheel(true);
-            popMatrix();
-        }
+    //     // Rodas
+    //     const wheelY = -0.08;
+    //     const wheelZ = 0.48;
+    //     const xPos = [-0.75, -0.45, -0.15, 0.15, 0.45, 0.75];
+    //     for (let x of xPos) {
+    //         // lado direito
+    //         pushMatrix();
+    //         multTranslation([x, wheelY, wheelZ]);
+    //         multRotationZ(rg);
+    //         drawWheel(false);
+    //         popMatrix();
+    //         // lado esquerdo
+    //         pushMatrix();
+    //         multTranslation([x, wheelY, -wheelZ]);
+    //         multRotationZ(rg);
+    //         drawWheel(true);
+    //         popMatrix();
+    //     }
 
-        //lagarta direita
-        drawTrack(1);
+    //     //lagarta direita
+    //     drawTrack(1);
 
-        drawTrack(-1);
-    }
+    //     drawTrack(-1);
+    // }
 
 
     // Canhão
-     function drawCannon() {
-        // pushMatrix();
+    // function drawCannon() {
+    //     // --- Parte móvel do canhão (inclui a base cilíndrica agora) ---
+    //     // 1. Move o pivô para o centro de rotação
+    //     // multTranslation([0, ]);
+    //     // 2. Aplica a rotação de elevação do canhão (rc)
+    //     multRotationX(rc); 
 
-        // --- Parte móvel do canhão (inclui a base cilíndrica agora) ---
-        // 1. Move o pivô para o centro de rotação
-        // multTranslation([0, ]);
-        // 2. Aplica a rotação de elevação do canhão (rc)
-        multRotationX(rc); 
+    //     // Base esférica/Cilíndrica (AGORA MÓVEL)
+    //     // Posiciona o cilindro relativo ao pivô para que pareça no mesmo lugar,
+    //     // mas agora gira com o canhão.
+    //     pushMatrix();
+    //     // A posição do cilindro é [0, -0.28, 0] e o pivô é [0, -0.3, -0.05]
+    //     // Ajustamos a translação local: [0, 0.02, 0.05]
+    //     multTranslation([0, 0.02, 0.05]); 
+    //     multRotationZ(90);
+    //     multScale([0.15, 0.15, 0.15]); 
+    //     setColor(TANK_COLOUR);
+    //     uploadModelView();
+    //     CYLINDER.draw(gl, program, mode);
+    //     popMatrix();
 
-        // Base esférica/Cilíndrica (AGORA MÓVEL)
-        // Posiciona o cilindro relativo ao pivô para que pareça no mesmo lugar,
-        // mas agora gira com o canhão.
-        pushMatrix();
-        // A posição do cilindro é [0, -0.28, 0] e o pivô é [0, -0.3, -0.05]
-        // Ajustamos a translação local: [0, 0.02, 0.05]
-        multTranslation([0, 0.02, 0.05]); 
-        multRotationZ(90);
-        multScale([0.15, 0.15, 0.15]); 
-        setColor(TANK_COLOUR);
-        uploadModelView();
-        CYLINDER.draw(gl, program, mode);
-        popMatrix();
+    //     // --- Corpo do canhão (dois tubos alinhados) ---
+    //     const barrelLength = 1.0;
+    //     const barrelRadius = 0.055;
 
-        // --- Corpo do canhão (dois tubos alinhados) ---
-        const barrelLength = 1.0;
-        const barrelRadius = 0.055;
+    //     // Tubo principal (cinzento)
+    //     pushMatrix();
+    //     multTranslation([0, 0.03, barrelLength / 2]); // desloca metade para a frente
+    //     multRotationX(90);
+    //     multScale([barrelRadius, barrelLength, barrelRadius]);
+    //     setColor([0.35, 0.35, 0.35, 1]); // cinzento
+    //     uploadModelView();
+    //     CYLINDER.draw(gl, program, mode);
+    //     popMatrix();
 
-        // Tubo principal (cinzento)
-        pushMatrix();
-        multTranslation([0, 0.03, barrelLength / 2]); // desloca metade para a frente
-        multRotationX(90);
-        multScale([barrelRadius, barrelLength, barrelRadius]);
-        setColor([0.35, 0.35, 0.35, 1]); // cinzento
-        uploadModelView();
-        CYLINDER.draw(gl, program, mode);
-        popMatrix();
+    //     // Boca do canhão (Torus)
+    //     pushMatrix();
+    //     multTranslation([0, 0.03, barrelLength]); // ponta final do canhão
 
-        // Boca do canhão (Torus)
-        pushMatrix();
-        multTranslation([0, 0.03, barrelLength]); // ponta final do canhão
+    //     const cannonMatrix = modelView(); // matriz acumulada até à boca do canhão
+    //     const modelMatrix = MV.mult(currentViewInverse, cannonMatrix); // remove componente da view
 
-        const cannonMatrix = modelView(); // matriz acumulada até à boca do canhão
-        const modelMatrix = MV.mult(currentViewInverse, cannonMatrix); // remove componente da view
+    //     // Posição: extrai da matriz (coluna 3)
+    //     cannonTipPosition = [modelMatrix[0][3], modelMatrix[1][3], modelMatrix[2][3]];
 
-        // Posição: extrai da matriz (coluna 3)
-        cannonTipPosition = [modelMatrix[0][3], modelMatrix[1][3], modelMatrix[2][3]];
-
-        const forwardVec = MV.mult(modelMatrix, [0, 0, -1, 0]);
-        cannonDirection = MV.normalize([-forwardVec[0], -forwardVec[1], -forwardVec[2]]);
+    //     const forwardVec = MV.mult(modelMatrix, [0, 0, -1, 0]);
+    //     cannonDirection = MV.normalize([-forwardVec[0], -forwardVec[1], -forwardVec[2]]);
         
-        multRotationX(90); // roda o torus para o plano certo
-        multScale([0.05, 0.11, 0.05]); // tamanho e espessura do aro
+    //     multRotationX(90); // roda o torus para o plano certo
+    //     multScale([0.05, 0.11, 0.05]); // tamanho e espessura do aro
 
-        setColor([0.1, 0.1, 0.1, 1]);
-        uploadModelView();
-        TORUS.draw(gl, program, mode);
-        popMatrix();
+    //     setColor([0.1, 0.1, 0.1, 1]);
+    //     uploadModelView();
+    //     TORUS.draw(gl, program, mode);
+    //     popMatrix();
 
-        // popMatrix();
-    }
+    //     // popMatrix();
+    // }
 
-    // --- Cúpula no topo da torre ---
-    function drawDome() {
-        // Posiciona a cúpula no topo da torre
-        // Escala para fazer uma semi-esfera (achatada na vertical)
-        pushMatrix();
-        multTranslation([0, 0.12, 0]); 
-        multScale([0.5, 0.3, 0.5]);
-        uploadModelView();
-        SPHERE.draw(gl, program, mode);
-        popMatrix();
+    // // --- Cúpula no topo da torre ---
+    // function drawDome() {
+    //     // Posiciona a cúpula no topo da torre
+    //     // Escala para fazer uma semi-esfera (achatada na vertical)
+    //     pushMatrix();
+    //     multTranslation([0, 0.12, 0]); 
+    //     multScale([0.5, 0.3, 0.5]);
+    //     uploadModelView();
+    //     SPHERE.draw(gl, program, mode);
+    //     popMatrix();
 
-        pushMatrix();
-        multTranslation([0, 0.12, 0]);
-        multTranslation([0, 0.15, 0]);
-        multScale([0.1, 0.028, 0.1]);
-        uploadModelView();
-        CYLINDER.draw(gl, program, mode);
-        popMatrix();
-    }
+    //     pushMatrix();
+    //     multTranslation([0, 0.12, 0]);
+    //     multTranslation([0, 0.15, 0]);
+    //     multScale([0.1, 0.028, 0.1]);
+    //     uploadModelView();
+    //     CYLINDER.draw(gl, program, mode);
+    //     popMatrix();
+    // }
 
     // --- Cabine melhorada ---
-    function drawCabin() {
-        multRotationY(rb);
-        // Torre da cabine
-        pushMatrix();
-        multScale([0.8, 0.24, 0.6]);
-        uploadModelView();
-        CUBE.draw(gl, program, mode);
-        popMatrix();
+    // function drawCabin() {
+    //     multRotationY(rb);
+    //     // Torre da cabine
+    //     pushMatrix();
+    //     multScale([0.8, 0.24, 0.6]);
+    //     uploadModelView();
+    //     CUBE.draw(gl, program, mode);
+    //     popMatrix();
 
-        // Posição no topo da torre
-        drawDome();
+    //     // Posição no topo da torre
+    //     drawDome();
 
-        // Ponto de fixação do canhão
-        pushMatrix();
-        multTranslation([-0.35, 0, 0]);
-        multRotationY(-90);
-        drawCannon();
-        popMatrix();
-    }
+    //     // Ponto de fixação do canhão
+    //     pushMatrix();
+    //     multTranslation([-0.35, 0, 0]);
+    //     multRotationY(-90);
+    //     drawCannon();
+    //     popMatrix();
+    // }
 
     // --- Tanque completo ---
     function drawTank() {
-        pushMatrix();
-        multTranslation(tankPos); // posição global
-        multRotationY(tankDir);
+        if(tankModel == null) {
+            loadJSONFile("tank.json").then(tankData => {
+                tankModel = tankData;
+                loadNode(tankData);
+            });
+        } else {
+            loadNode(tankModel);
+        }
+
+        // pushMatrix();
+        // multTranslation(tankPos); // posição global
+        // multRotationY(tankDir);
 
         
-        // Escala global do tanque
-        multScale([0.45, 0.45, 0.45]);
-        multTranslation([0, -0.2, 0]);
+        // // Escala global do tanque
+        // multScale([0.45, 0.45, 0.45]);
+        // multTranslation([0, -0.2, 0]);
         
-        tankMatrix = modelView().slice();
+        // tankMatrix = modelView().slice();
         
-        drawBase();
+        // drawBase();
         
-        pushMatrix();
-        multTranslation([0, 0.25, 0]);
-        drawCabin();
-        popMatrix();
+        // pushMatrix();
+        // multTranslation([0, 0.25, 0]);
+        // drawCabin();
+        // popMatrix();
 
-        popMatrix();
+        // popMatrix();
     }
 
     function drawTomatoes() {
