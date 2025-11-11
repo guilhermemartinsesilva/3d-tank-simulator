@@ -408,7 +408,7 @@ function setup(shaders) {
         
         // Segmentos frontais (ligam superior e inferior)
         pushMatrix();
-        multTranslation([-0.92, trackY - 0.05, trackZ]);
+        multTranslation([-0.91, trackY - 0.05, trackZ]);
         multRotationZ(-65);
         multScale([0.29, 0.01, 0.15]); // Comprimento, altura, largura
         setColor([0.2, 0.2, 0.2, 1]);
@@ -417,7 +417,7 @@ function setup(shaders) {
         popMatrix();
         
         pushMatrix();
-        multTranslation([0.92, trackY - 0.05, trackZ]);
+        multTranslation([0.91, trackY - 0.05, trackZ]);
         multRotationZ(65);
         multScale([0.29, 0.01, 0.15]); // Comprimento, altura, largura
         setColor([0.2, 0.2, 0.2, 1]);
@@ -431,10 +431,10 @@ function setup(shaders) {
 
     // --- Roda melhorada ---
     function drawWheel(isLeft) {
+        multRotationX(90);
+        
         // Aro da roda
         pushMatrix();
-        multRotationZ(90);
-        multRotationX(90);
         multScale([0.18, 0.18, 0.18]);
         setColor([97/255, 97/255, 97/255, 1]);
         uploadModelView();
@@ -443,8 +443,6 @@ function setup(shaders) {
 
         // Centro da roda
         pushMatrix();
-        multRotationZ(90);
-        multRotationX(90);
         multScale([0.13, 0.02, 0.13]);
         setColor([65/255, 65/255, 65/255, 1]);
         uploadModelView();
@@ -452,9 +450,9 @@ function setup(shaders) {
         // “Raios” (efeito de jante)
         for (let i = 0; i < 5; i++) {
             pushMatrix(); 
-            multRotationY(i * (360 / 5));  // 5 braços
             const offsetZ = isLeft ? -0.9 : 0.9;
             multTranslation([0.2, offsetZ, 0.07]);
+            multRotationY(i * (360 / 5));  // 5 braços
             multScale([0.08, 0.02, 0.02]);
             setColor([85/255, 85/255, 85/255, 1]);
             uploadModelView();
@@ -466,10 +464,10 @@ function setup(shaders) {
 
     // --- Base melhorada ---
     function drawBase() {
+        setColor(TANK_COLOUR);
         // Corpo principal da base
         pushMatrix();
         multScale([1.50, 0.25, 0.9]);
-        setColor(TANK_COLOUR);
         uploadModelView();
         CUBE.draw(gl, program, mode);
         popMatrix(); 
@@ -478,7 +476,6 @@ function setup(shaders) {
         pushMatrix();
         multTranslation([0, 0.1, 0.45]);
         multScale([1.61, 0.1, 0.05]);
-        setColor(TANK_COLOUR);
         uploadModelView();
         CUBE.draw(gl, program, mode);
         popMatrix();
@@ -486,7 +483,6 @@ function setup(shaders) {
         pushMatrix();
         multTranslation([0, 0.1, -0.45]);
         multScale([1.61, 0.1, 0.05]);
-        setColor(TANK_COLOUR);
         uploadModelView();
         CUBE.draw(gl, program, mode);
         popMatrix();
@@ -511,23 +507,19 @@ function setup(shaders) {
         }
 
         //lagarta direita
-        pushMatrix();
         drawTrack(1);
-        popMatrix();
 
-        pushMatrix();
         drawTrack(-1);
-        popMatrix();
     }
 
 
     // Canhão
      function drawCannon() {
-        pushMatrix();
+        // pushMatrix();
 
         // --- Parte móvel do canhão (inclui a base cilíndrica agora) ---
         // 1. Move o pivô para o centro de rotação
-        multTranslation([0, -0.3, -0.05]);
+        // multTranslation([0, ]);
         // 2. Aplica a rotação de elevação do canhão (rc)
         multRotationX(rc); 
 
@@ -538,8 +530,8 @@ function setup(shaders) {
         // A posição do cilindro é [0, -0.28, 0] e o pivô é [0, -0.3, -0.05]
         // Ajustamos a translação local: [0, 0.02, 0.05]
         multTranslation([0, 0.02, 0.05]); 
-        multScale([0.15, 0.15, 0.15]); 
         multRotationZ(90);
+        multScale([0.15, 0.15, 0.15]); 
         setColor(TANK_COLOUR);
         uploadModelView();
         CYLINDER.draw(gl, program, mode);
@@ -551,9 +543,8 @@ function setup(shaders) {
 
         // Tubo principal (cinzento)
         pushMatrix();
+        multTranslation([0, 0.03, barrelLength / 2]); // desloca metade para a frente
         multRotationX(90);
-        multTranslation([0, 0, barrelLength / 2]); // desloca metade para a frente
-        multTranslation([0, 0.5, -0.53]);
         multScale([barrelRadius, barrelLength, barrelRadius]);
         setColor([0.35, 0.35, 0.35, 1]); // cinzento
         uploadModelView();
@@ -581,26 +572,24 @@ function setup(shaders) {
         TORUS.draw(gl, program, mode);
         popMatrix();
 
-        popMatrix();
+        // popMatrix();
     }
 
     // --- Cúpula no topo da torre ---
     function drawDome() {
-        pushMatrix();
         // Posiciona a cúpula no topo da torre
-        // multTranslation([0, 0.17, 0]);
-        multTranslation([0, -0.05, 0]);
         // Escala para fazer uma semi-esfera (achatada na vertical)
+        pushMatrix();
+        multTranslation([0, 0.12, 0]); 
         multScale([0.5, 0.3, 0.5]);
-        setColor(TANK_COLOUR);
         uploadModelView();
         SPHERE.draw(gl, program, mode);
         popMatrix();
 
         pushMatrix();
-        multTranslation([0, 0.1, 0]);
+        multTranslation([0, 0.12, 0]);
+        multTranslation([0, 0.15, 0]);
         multScale([0.1, 0.028, 0.1]);
-        setColor(TANK_COLOUR);
         uploadModelView();
         CYLINDER.draw(gl, program, mode);
         popMatrix();
@@ -612,21 +601,17 @@ function setup(shaders) {
         // Torre da cabine
         pushMatrix();
         multScale([0.8, 0.24, 0.6]);
-        setColor(TANK_COLOUR);
         uploadModelView();
         CUBE.draw(gl, program, mode);
         popMatrix();
 
-        pushMatrix();
-        multRotationY(rb); // A cúpula também roda com a cabine
-        multTranslation([0, 0.17, 0]); // Posição no topo da torre
+        // Posição no topo da torre
         drawDome();
-        popMatrix();
 
         // Ponto de fixação do canhão
         pushMatrix();
+        multTranslation([-0.35, 0, 0]);
         multRotationY(-90);
-        multTranslation([0, 0.3, 0.4]);
         drawCannon();
         popMatrix();
     }
@@ -637,14 +622,15 @@ function setup(shaders) {
         multTranslation(tankPos); // posição global
         multRotationY(tankDir);
 
+        
         // Escala global do tanque
         multScale([0.45, 0.45, 0.45]);
         multTranslation([0, -0.2, 0]);
-
+        
         tankMatrix = modelView().slice();
         
         drawBase();
-
+        
         pushMatrix();
         multTranslation([0, 0.25, 0]);
         drawCabin();

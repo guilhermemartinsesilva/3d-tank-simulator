@@ -1,0 +1,729 @@
+{
+    "transformations": [{"type": "translation", "value": [0, 0.185, 0]},
+                        {"type": "rotation", "axis": "Y", "value": 0},
+                        {"type": "scale", "value": [0.45, 0.45, 0.45]},
+                        {"type": "translation", "value": [0, -0.2, 0]}],
+    "color": [0.6, 0.5, 0.3, 1],
+    "children": [{
+        "transformations": [{"type": "scale", "value": [1.50, 0.25, 0.9]}],
+        "children": ["CUBE"]
+    },
+    {
+        "transformations": [{"type": "translation", "value": [0, 0.1, 0.45]},
+                            {"type": "scale", "value": [1.61, 0.1, 0.05]}],
+        "children": ["CUBE"]
+    },
+    {
+        "transformations": [{"type": "translation", "value": [0, 0.1, -0.45]},
+                            {"type": "scale", "value": [1.61, 0.1, 0.05]}],
+        "children": ["CUBE"]
+    },
+    {
+        "transformations": [{"type": "translation", "value": [-0.75, -0.08, 0.48]},
+                            {"type": "rotation", "axis": "Z", "value": 0},
+                            {"type": "rotation", "axis": "X", "value": 90}],
+        "children": [{
+            "transformations": [{"type": "scale", "value": [0.18, 0.18, 0.18]}],
+            "color": [0.38, 0.38, 0.38, 1],
+            "children": ["TORUS"]
+        },
+        {
+            "transformations": [{"type": "scale", "value": [0.13, 0.02, 0.13]}],
+            "color": [0.2549, 0.2549, 0.2549, 1],
+            "children": ["CYLINDER", {
+                "transformations": [{"type": "translation", "value": [0.2, 0.9, 0.07]},
+                                    {"type": "rotation", "axis": "Y", "value": 0},
+                                    {"type": "scale", "value": [0.08, 0.02, 0.02]}],
+                "color": [0.33, 0.33, 0.33, 1],
+                "children": ["CUBE"]
+            }, {
+                "transformations": [{"type": "translation", "value": [0.2, 0.9, 0.07]},
+                                    {"type": "rotation", "axis": "Y", "value": 72},
+                                    {"type": "scale", "value": [0.08, 0.02, 0.02]}],
+                "color": [0.33, 0.33, 0.33, 1],
+                "children": ["CUBE"]
+            }, {
+                "transformations": [{"type": "translation", "value": [0.2, 0.9, 0.07]},
+                                    {"type": "rotation", "axis": "Y", "value": 144},
+                                    {"type": "scale", "value": [0.08, 0.02, 0.02]}],
+                "color": [0.33, 0.33, 0.33, 1],
+                "children": ["CUBE"]
+            }, {
+                "transformations": [{"type": "translation", "value": [0.2, 0.9, 0.07]},
+                                    {"type": "rotation", "axis": "Y", "value": 216},
+                                    {"type": "scale", "value": [0.08, 0.02, 0.02]}],
+                "color": [0.33, 0.33, 0.33, 1],
+                "children": ["CUBE"]
+            }, {
+                "transformations": [{"type": "translation", "value": [0.2, 0.9, 0.07]},
+                                    {"type": "rotation", "axis": "Y", "value": 288},
+                                    {"type": "scale", "value": [0.08, 0.02, 0.02]}],
+                "color": [0.33, 0.33, 0.33, 1],
+                "children": ["CUBE"]
+            }, {
+                "transformations": [{"type": "translation", "value": [0.2, 0.9, 0.07]},
+                                    {"type": "rotation", "axis": "Y", "value": 360},
+                                    {"type": "scale", "value": [0.08, 0.02, 0.02]}],
+                "color": [0.33, 0.33, 0.33, 1],
+                "children": ["CUBE"]
+            }]
+        }]
+    },
+    {
+        "transformations": [{"type": "translation", "value": [-0.75, -0.08, 0.48]},
+                            {"type": "rotation", "axis": "Z", "value": 0},
+                            {"type": "rotation", "axis": "X", "value": 90}],
+        "children": [{
+            "transformations": [{"type": "scale", "value": [0.18, 0.18, 0.18]}],
+            "color": [0.38, 0.38, 0.38, 1],
+            "children": ["TORUS"]
+        },
+        {
+            "transformations": [{"type": "scale", "value": [0.13, 0.02, 0.13]}],
+            "color": [0.2549, 0.2549, 0.2549, 1],
+            "children": ["CYLINDER", {
+                "transformations": [{"type": "translation", "value": [0.2, -0.9, 0.07]},
+                                    {"type": "rotation", "axis": "Y", "value": 0},
+                                    {"type": "scale", "value": [0.08, 0.02, 0.02]}],
+                "color": [0.33, 0.33, 0.33, 1],
+                "children": ["CUBE"]
+            }, {
+                "transformations": [{"type": "translation", "value": [0.2, -0.9, 0.07]},
+                                    {"type": "rotation", "axis": "Y", "value": 72},
+                                    {"type": "scale", "value": [0.08, 0.02, 0.02]}],
+                "color": [0.33, 0.33, 0.33, 1],
+                "children": ["CUBE"]
+            }, {
+                "transformations": [{"type": "translation", "value": [0.2, -0.9, 0.07]},
+                                    {"type": "rotation", "axis": "Y", "value": 144},
+                                    {"type": "scale", "value": [0.08, 0.02, 0.02]}],
+                "color": [0.33, 0.33, 0.33, 1],
+                "children": ["CUBE"]
+            }, {
+                "transformations": [{"type": "translation", "value": [0.2, -0.9, 0.07]},
+                                    {"type": "rotation", "axis": "Y", "value": 216},
+                                    {"type": "scale", "value": [0.08, 0.02, 0.02]}],
+                "color": [0.33, 0.33, 0.33, 1],
+                "children": ["CUBE"]
+            }, {
+                "transformations": [{"type": "translation", "value": [0.2, -0.9, 0.07]},
+                                    {"type": "rotation", "axis": "Y", "value": 288},
+                                    {"type": "scale", "value": [0.08, 0.02, 0.02]}],
+                "color": [0.33, 0.33, 0.33, 1],
+                "children": ["CUBE"]
+            }, {
+                "transformations": [{"type": "translation", "value": [0.2, -0.9, 0.07]},
+                                    {"type": "rotation", "axis": "Y", "value": 360},
+                                    {"type": "scale", "value": [0.08, 0.02, 0.02]}],
+                "color": [0.33, 0.33, 0.33, 1],
+                "children": ["CUBE"]
+            }]
+        }]
+    },
+    {
+        "transformations": [{"type": "translation", "value": [-0.45, -0.08, 0.48]},
+                            {"type": "rotation", "axis": "Z", "value": 0},
+                            {"type": "rotation", "axis": "X", "value": 90}],
+        "children": [{
+            "transformations": [{"type": "scale", "value": [0.18, 0.18, 0.18]}],
+            "color": [0.38, 0.38, 0.38, 1],
+            "children": ["TORUS"]
+        },
+        {
+            "transformations": [{"type": "scale", "value": [0.13, 0.02, 0.13]}],
+            "color": [0.2549, 0.2549, 0.2549, 1],
+            "children": ["CYLINDER", {
+                "transformations": [{"type": "translation", "value": [0.2, 0.9, 0.07]},
+                                    {"type": "rotation", "axis": "Y", "value": 0},
+                                    {"type": "scale", "value": [0.08, 0.02, 0.02]}],
+                "color": [0.33, 0.33, 0.33, 1],
+                "children": ["CUBE"]
+            }, {
+                "transformations": [{"type": "translation", "value": [0.2, 0.9, 0.07]},
+                                    {"type": "rotation", "axis": "Y", "value": 72},
+                                    {"type": "scale", "value": [0.08, 0.02, 0.02]}],
+                "color": [0.33, 0.33, 0.33, 1],
+                "children": ["CUBE"]
+            }, {
+                "transformations": [{"type": "translation", "value": [0.2, 0.9, 0.07]},
+                                    {"type": "rotation", "axis": "Y", "value": 144},
+                                    {"type": "scale", "value": [0.08, 0.02, 0.02]}],
+                "color": [0.33, 0.33, 0.33, 1],
+                "children": ["CUBE"]
+            }, {
+                "transformations": [{"type": "translation", "value": [0.2, 0.9, 0.07]},
+                                    {"type": "rotation", "axis": "Y", "value": 216},
+                                    {"type": "scale", "value": [0.08, 0.02, 0.02]}],
+                "color": [0.33, 0.33, 0.33, 1],
+                "children": ["CUBE"]
+            }, {
+                "transformations": [{"type": "translation", "value": [0.2, 0.9, 0.07]},
+                                    {"type": "rotation", "axis": "Y", "value": 288},
+                                    {"type": "scale", "value": [0.08, 0.02, 0.02]}],
+                "color": [0.33, 0.33, 0.33, 1],
+                "children": ["CUBE"]
+            }, {
+                "transformations": [{"type": "translation", "value": [0.2, 0.9, 0.07]},
+                                    {"type": "rotation", "axis": "Y", "value": 360},
+                                    {"type": "scale", "value": [0.08, 0.02, 0.02]}],
+                "color": [0.33, 0.33, 0.33, 1],
+                "children": ["CUBE"]
+            }]
+        }]
+    },
+    {
+        "transformations": [{"type": "translation", "value": [-0.45, -0.08, 0.48]},
+                            {"type": "rotation", "axis": "Z", "value": 0},
+                            {"type": "rotation", "axis": "X", "value": 90}],
+        "children": [{
+            "transformations": [{"type": "scale", "value": [0.18, 0.18, 0.18]}],
+            "color": [0.38, 0.38, 0.38, 1],
+            "children": ["TORUS"]
+        },
+        {
+            "transformations": [{"type": "scale", "value": [0.13, 0.02, 0.13]}],
+            "color": [0.2549, 0.2549, 0.2549, 1],
+            "children": ["CYLINDER", {
+                "transformations": [{"type": "translation", "value": [0.2, -0.9, 0.07]},
+                                    {"type": "rotation", "axis": "Y", "value": 0},
+                                    {"type": "scale", "value": [0.08, 0.02, 0.02]}],
+                "color": [0.33, 0.33, 0.33, 1],
+                "children": ["CUBE"]
+            }, {
+                "transformations": [{"type": "translation", "value": [0.2, -0.9, 0.07]},
+                                    {"type": "rotation", "axis": "Y", "value": 72},
+                                    {"type": "scale", "value": [0.08, 0.02, 0.02]}],
+                "color": [0.33, 0.33, 0.33, 1],
+                "children": ["CUBE"]
+            }, {
+                "transformations": [{"type": "translation", "value": [0.2, -0.9, 0.07]},
+                                    {"type": "rotation", "axis": "Y", "value": 144},
+                                    {"type": "scale", "value": [0.08, 0.02, 0.02]}],
+                "color": [0.33, 0.33, 0.33, 1],
+                "children": ["CUBE"]
+            }, {
+                "transformations": [{"type": "translation", "value": [0.2, -0.9, 0.07]},
+                                    {"type": "rotation", "axis": "Y", "value": 216},
+                                    {"type": "scale", "value": [0.08, 0.02, 0.02]}],
+                "color": [0.33, 0.33, 0.33, 1],
+                "children": ["CUBE"]
+            }, {
+                "transformations": [{"type": "translation", "value": [0.2, -0.9, 0.07]},
+                                    {"type": "rotation", "axis": "Y", "value": 288},
+                                    {"type": "scale", "value": [0.08, 0.02, 0.02]}],
+                "color": [0.33, 0.33, 0.33, 1],
+                "children": ["CUBE"]
+            }, {
+                "transformations": [{"type": "translation", "value": [0.2, -0.9, 0.07]},
+                                    {"type": "rotation", "axis": "Y", "value": 360},
+                                    {"type": "scale", "value": [0.08, 0.02, 0.02]}],
+                "color": [0.33, 0.33, 0.33, 1],
+                "children": ["CUBE"]
+            }]
+        }]
+    },
+    {
+        "transformations": [{"type": "translation", "value": [-0.15, -0.08, 0.48]},
+                            {"type": "rotation", "axis": "Z", "value": 0},
+                            {"type": "rotation", "axis": "X", "value": 90}],
+        "children": [{
+            "transformations": [{"type": "scale", "value": [0.18, 0.18, 0.18]}],
+            "color": [0.38, 0.38, 0.38, 1],
+            "children": ["TORUS"]
+        },
+        {
+            "transformations": [{"type": "scale", "value": [0.13, 0.02, 0.13]}],
+            "color": [0.2549, 0.2549, 0.2549, 1],
+            "children": ["CYLINDER", {
+                "transformations": [{"type": "translation", "value": [0.2, 0.9, 0.07]},
+                                    {"type": "rotation", "axis": "Y", "value": 0},
+                                    {"type": "scale", "value": [0.08, 0.02, 0.02]}],
+                "color": [0.33, 0.33, 0.33, 1],
+                "children": ["CUBE"]
+            }, {
+                "transformations": [{"type": "translation", "value": [0.2, 0.9, 0.07]},
+                                    {"type": "rotation", "axis": "Y", "value": 72},
+                                    {"type": "scale", "value": [0.08, 0.02, 0.02]}],
+                "color": [0.33, 0.33, 0.33, 1],
+                "children": ["CUBE"]
+            }, {
+                "transformations": [{"type": "translation", "value": [0.2, 0.9, 0.07]},
+                                    {"type": "rotation", "axis": "Y", "value": 144},
+                                    {"type": "scale", "value": [0.08, 0.02, 0.02]}],
+                "color": [0.33, 0.33, 0.33, 1],
+                "children": ["CUBE"]
+            }, {
+                "transformations": [{"type": "translation", "value": [0.2, 0.9, 0.07]},
+                                    {"type": "rotation", "axis": "Y", "value": 216},
+                                    {"type": "scale", "value": [0.08, 0.02, 0.02]}],
+                "color": [0.33, 0.33, 0.33, 1],
+                "children": ["CUBE"]
+            }, {
+                "transformations": [{"type": "translation", "value": [0.2, 0.9, 0.07]},
+                                    {"type": "rotation", "axis": "Y", "value": 288},
+                                    {"type": "scale", "value": [0.08, 0.02, 0.02]}],
+                "color": [0.33, 0.33, 0.33, 1],
+                "children": ["CUBE"]
+            }, {
+                "transformations": [{"type": "translation", "value": [0.2, 0.9, 0.07]},
+                                    {"type": "rotation", "axis": "Y", "value": 360},
+                                    {"type": "scale", "value": [0.08, 0.02, 0.02]}],
+                "color": [0.33, 0.33, 0.33, 1],
+                "children": ["CUBE"]
+            }]
+        }]
+    },
+    {
+        "transformations": [{"type": "translation", "value": [-0.15, -0.08, 0.48]},
+                            {"type": "rotation", "axis": "Z", "value": 0},
+                            {"type": "rotation", "axis": "X", "value": 90}],
+        "children": [{
+            "transformations": [{"type": "scale", "value": [0.18, 0.18, 0.18]}],
+            "color": [0.38, 0.38, 0.38, 1],
+            "children": ["TORUS"]
+        },
+        {
+            "transformations": [{"type": "scale", "value": [0.13, 0.02, 0.13]}],
+            "color": [0.2549, 0.2549, 0.2549, 1],
+            "children": ["CYLINDER", {
+                "transformations": [{"type": "translation", "value": [0.2, -0.9, 0.07]},
+                                    {"type": "rotation", "axis": "Y", "value": 0},
+                                    {"type": "scale", "value": [0.08, 0.02, 0.02]}],
+                "color": [0.33, 0.33, 0.33, 1],
+                "children": ["CUBE"]
+            }, {
+                "transformations": [{"type": "translation", "value": [0.2, -0.9, 0.07]},
+                                    {"type": "rotation", "axis": "Y", "value": 72},
+                                    {"type": "scale", "value": [0.08, 0.02, 0.02]}],
+                "color": [0.33, 0.33, 0.33, 1],
+                "children": ["CUBE"]
+            }, {
+                "transformations": [{"type": "translation", "value": [0.2, -0.9, 0.07]},
+                                    {"type": "rotation", "axis": "Y", "value": 144},
+                                    {"type": "scale", "value": [0.08, 0.02, 0.02]}],
+                "color": [0.33, 0.33, 0.33, 1],
+                "children": ["CUBE"]
+            }, {
+                "transformations": [{"type": "translation", "value": [0.2, -0.9, 0.07]},
+                                    {"type": "rotation", "axis": "Y", "value": 216},
+                                    {"type": "scale", "value": [0.08, 0.02, 0.02]}],
+                "color": [0.33, 0.33, 0.33, 1],
+                "children": ["CUBE"]
+            }, {
+                "transformations": [{"type": "translation", "value": [0.2, -0.9, 0.07]},
+                                    {"type": "rotation", "axis": "Y", "value": 288},
+                                    {"type": "scale", "value": [0.08, 0.02, 0.02]}],
+                "color": [0.33, 0.33, 0.33, 1],
+                "children": ["CUBE"]
+            }, {
+                "transformations": [{"type": "translation", "value": [0.2, -0.9, 0.07]},
+                                    {"type": "rotation", "axis": "Y", "value": 360},
+                                    {"type": "scale", "value": [0.08, 0.02, 0.02]}],
+                "color": [0.33, 0.33, 0.33, 1],
+                "children": ["CUBE"]
+            }]
+        }]
+    },
+    {
+        "transformations": [{"type": "translation", "value": [0.15, -0.08, 0.48]},
+                            {"type": "rotation", "axis": "Z", "value": 0},
+                            {"type": "rotation", "axis": "X", "value": 90}],
+        "children": [{
+            "transformations": [{"type": "scale", "value": [0.18, 0.18, 0.18]}],
+            "color": [0.38, 0.38, 0.38, 1],
+            "children": ["TORUS"]
+        },
+        {
+            "transformations": [{"type": "scale", "value": [0.13, 0.02, 0.13]}],
+            "color": [0.2549, 0.2549, 0.2549, 1],
+            "children": ["CYLINDER", {
+                "transformations": [{"type": "translation", "value": [0.2, 0.9, 0.07]},
+                                    {"type": "rotation", "axis": "Y", "value": 0},
+                                    {"type": "scale", "value": [0.08, 0.02, 0.02]}],
+                "color": [0.33, 0.33, 0.33, 1],
+                "children": ["CUBE"]
+            }, {
+                "transformations": [{"type": "translation", "value": [0.2, 0.9, 0.07]},
+                                    {"type": "rotation", "axis": "Y", "value": 72},
+                                    {"type": "scale", "value": [0.08, 0.02, 0.02]}],
+                "color": [0.33, 0.33, 0.33, 1],
+                "children": ["CUBE"]
+            }, {
+                "transformations": [{"type": "translation", "value": [0.2, 0.9, 0.07]},
+                                    {"type": "rotation", "axis": "Y", "value": 144},
+                                    {"type": "scale", "value": [0.08, 0.02, 0.02]}],
+                "color": [0.33, 0.33, 0.33, 1],
+                "children": ["CUBE"]
+            }, {
+                "transformations": [{"type": "translation", "value": [0.2, 0.9, 0.07]},
+                                    {"type": "rotation", "axis": "Y", "value": 216},
+                                    {"type": "scale", "value": [0.08, 0.02, 0.02]}],
+                "color": [0.33, 0.33, 0.33, 1],
+                "children": ["CUBE"]
+            }, {
+                "transformations": [{"type": "translation", "value": [0.2, 0.9, 0.07]},
+                                    {"type": "rotation", "axis": "Y", "value": 288},
+                                    {"type": "scale", "value": [0.08, 0.02, 0.02]}],
+                "color": [0.33, 0.33, 0.33, 1],
+                "children": ["CUBE"]
+            }, {
+                "transformations": [{"type": "translation", "value": [0.2, 0.9, 0.07]},
+                                    {"type": "rotation", "axis": "Y", "value": 360},
+                                    {"type": "scale", "value": [0.08, 0.02, 0.02]}],
+                "color": [0.33, 0.33, 0.33, 1],
+                "children": ["CUBE"]
+            }]
+        }]
+    },
+    {
+        "transformations": [{"type": "translation", "value": [0.15, -0.08, 0.48]},
+                            {"type": "rotation", "axis": "Z", "value": 0},
+                            {"type": "rotation", "axis": "X", "value": 90}],
+        "children": [{
+            "transformations": [{"type": "scale", "value": [0.18, 0.18, 0.18]}],
+            "color": [0.38, 0.38, 0.38, 1],
+            "children": ["TORUS"]
+        },
+        {
+            "transformations": [{"type": "scale", "value": [0.13, 0.02, 0.13]}],
+            "color": [0.2549, 0.2549, 0.2549, 1],
+            "children": ["CYLINDER", {
+                "transformations": [{"type": "translation", "value": [0.2, -0.9, 0.07]},
+                                    {"type": "rotation", "axis": "Y", "value": 0},
+                                    {"type": "scale", "value": [0.08, 0.02, 0.02]}],
+                "color": [0.33, 0.33, 0.33, 1],
+                "children": ["CUBE"]
+            }, {
+                "transformations": [{"type": "translation", "value": [0.2, -0.9, 0.07]},
+                                    {"type": "rotation", "axis": "Y", "value": 72},
+                                    {"type": "scale", "value": [0.08, 0.02, 0.02]}],
+                "color": [0.33, 0.33, 0.33, 1],
+                "children": ["CUBE"]
+            }, {
+                "transformations": [{"type": "translation", "value": [0.2, -0.9, 0.07]},
+                                    {"type": "rotation", "axis": "Y", "value": 144},
+                                    {"type": "scale", "value": [0.08, 0.02, 0.02]}],
+                "color": [0.33, 0.33, 0.33, 1],
+                "children": ["CUBE"]
+            }, {
+                "transformations": [{"type": "translation", "value": [0.2, -0.9, 0.07]},
+                                    {"type": "rotation", "axis": "Y", "value": 216},
+                                    {"type": "scale", "value": [0.08, 0.02, 0.02]}],
+                "color": [0.33, 0.33, 0.33, 1],
+                "children": ["CUBE"]
+            }, {
+                "transformations": [{"type": "translation", "value": [0.2, -0.9, 0.07]},
+                                    {"type": "rotation", "axis": "Y", "value": 288},
+                                    {"type": "scale", "value": [0.08, 0.02, 0.02]}],
+                "color": [0.33, 0.33, 0.33, 1],
+                "children": ["CUBE"]
+            }, {
+                "transformations": [{"type": "translation", "value": [0.2, -0.9, 0.07]},
+                                    {"type": "rotation", "axis": "Y", "value": 360},
+                                    {"type": "scale", "value": [0.08, 0.02, 0.02]}],
+                "color": [0.33, 0.33, 0.33, 1],
+                "children": ["CUBE"]
+            }]
+        }]
+    },
+    {
+        "transformations": [{"type": "translation", "value": [0.45, -0.08, 0.48]},
+                            {"type": "rotation", "axis": "Z", "value": 0},
+                            {"type": "rotation", "axis": "X", "value": 90}],
+        "children": [{
+            "transformations": [{"type": "scale", "value": [0.18, 0.18, 0.18]}],
+            "color": [0.38, 0.38, 0.38, 1],
+            "children": ["TORUS"]
+        },
+        {
+            "transformations": [{"type": "scale", "value": [0.13, 0.02, 0.13]}],
+            "color": [0.2549, 0.2549, 0.2549, 1],
+            "children": ["CYLINDER", {
+                "transformations": [{"type": "translation", "value": [0.2, 0.9, 0.07]},
+                                    {"type": "rotation", "axis": "Y", "value": 0},
+                                    {"type": "scale", "value": [0.08, 0.02, 0.02]}],
+                "color": [0.33, 0.33, 0.33, 1],
+                "children": ["CUBE"]
+            }, {
+                "transformations": [{"type": "translation", "value": [0.2, 0.9, 0.07]},
+                                    {"type": "rotation", "axis": "Y", "value": 72},
+                                    {"type": "scale", "value": [0.08, 0.02, 0.02]}],
+                "color": [0.33, 0.33, 0.33, 1],
+                "children": ["CUBE"]
+            }, {
+                "transformations": [{"type": "translation", "value": [0.2, 0.9, 0.07]},
+                                    {"type": "rotation", "axis": "Y", "value": 144},
+                                    {"type": "scale", "value": [0.08, 0.02, 0.02]}],
+                "color": [0.33, 0.33, 0.33, 1],
+                "children": ["CUBE"]
+            }, {
+                "transformations": [{"type": "translation", "value": [0.2, 0.9, 0.07]},
+                                    {"type": "rotation", "axis": "Y", "value": 216},
+                                    {"type": "scale", "value": [0.08, 0.02, 0.02]}],
+                "color": [0.33, 0.33, 0.33, 1],
+                "children": ["CUBE"]
+            }, {
+                "transformations": [{"type": "translation", "value": [0.2, 0.9, 0.07]},
+                                    {"type": "rotation", "axis": "Y", "value": 288},
+                                    {"type": "scale", "value": [0.08, 0.02, 0.02]}],
+                "color": [0.33, 0.33, 0.33, 1],
+                "children": ["CUBE"]
+            }, {
+                "transformations": [{"type": "translation", "value": [0.2, 0.9, 0.07]},
+                                    {"type": "rotation", "axis": "Y", "value": 360},
+                                    {"type": "scale", "value": [0.08, 0.02, 0.02]}],
+                "color": [0.33, 0.33, 0.33, 1],
+                "children": ["CUBE"]
+            }]
+        }]
+    },
+    {
+        "transformations": [{"type": "translation", "value": [0.45, -0.08, 0.48]},
+                            {"type": "rotation", "axis": "Z", "value": 0},
+                            {"type": "rotation", "axis": "X", "value": 90}],
+        "children": [{
+            "transformations": [{"type": "scale", "value": [0.18, 0.18, 0.18]}],
+            "color": [0.38, 0.38, 0.38, 1],
+            "children": ["TORUS"]
+        },
+        {
+            "transformations": [{"type": "scale", "value": [0.13, 0.02, 0.13]}],
+            "color": [0.2549, 0.2549, 0.2549, 1],
+            "children": ["CYLINDER", {
+                "transformations": [{"type": "translation", "value": [0.2, -0.9, 0.07]},
+                                    {"type": "rotation", "axis": "Y", "value": 0},
+                                    {"type": "scale", "value": [0.08, 0.02, 0.02]}],
+                "color": [0.33, 0.33, 0.33, 1],
+                "children": ["CUBE"]
+            }, {
+                "transformations": [{"type": "translation", "value": [0.2, -0.9, 0.07]},
+                                    {"type": "rotation", "axis": "Y", "value": 72},
+                                    {"type": "scale", "value": [0.08, 0.02, 0.02]}],
+                "color": [0.33, 0.33, 0.33, 1],
+                "children": ["CUBE"]
+            }, {
+                "transformations": [{"type": "translation", "value": [0.2, -0.9, 0.07]},
+                                    {"type": "rotation", "axis": "Y", "value": 144},
+                                    {"type": "scale", "value": [0.08, 0.02, 0.02]}],
+                "color": [0.33, 0.33, 0.33, 1],
+                "children": ["CUBE"]
+            }, {
+                "transformations": [{"type": "translation", "value": [0.2, -0.9, 0.07]},
+                                    {"type": "rotation", "axis": "Y", "value": 216},
+                                    {"type": "scale", "value": [0.08, 0.02, 0.02]}],
+                "color": [0.33, 0.33, 0.33, 1],
+                "children": ["CUBE"]
+            }, {
+                "transformations": [{"type": "translation", "value": [0.2, -0.9, 0.07]},
+                                    {"type": "rotation", "axis": "Y", "value": 288},
+                                    {"type": "scale", "value": [0.08, 0.02, 0.02]}],
+                "color": [0.33, 0.33, 0.33, 1],
+                "children": ["CUBE"]
+            }, {
+                "transformations": [{"type": "translation", "value": [0.2, -0.9, 0.07]},
+                                    {"type": "rotation", "axis": "Y", "value": 360},
+                                    {"type": "scale", "value": [0.08, 0.02, 0.02]}],
+                "color": [0.33, 0.33, 0.33, 1],
+                "children": ["CUBE"]
+            }]
+        }]
+    },
+    {
+        "transformations": [{"type": "translation", "value": [0.75, -0.08, 0.48]},
+                            {"type": "rotation", "axis": "Z", "value": 0},
+                            {"type": "rotation", "axis": "X", "value": 90}],
+        "children": [{
+            "transformations": [{"type": "scale", "value": [0.18, 0.18, 0.18]}],
+            "color": [0.38, 0.38, 0.38, 1],
+            "children": ["TORUS"]
+        },
+        {
+            "transformations": [{"type": "scale", "value": [0.13, 0.02, 0.13]}],
+            "color": [0.2549, 0.2549, 0.2549, 1],
+            "children": ["CYLINDER", {
+                "transformations": [{"type": "translation", "value": [0.2, 0.9, 0.07]},
+                                    {"type": "rotation", "axis": "Y", "value": 0},
+                                    {"type": "scale", "value": [0.08, 0.02, 0.02]}],
+                "color": [0.33, 0.33, 0.33, 1],
+                "children": ["CUBE"]
+            }, {
+                "transformations": [{"type": "translation", "value": [0.2, 0.9, 0.07]},
+                                    {"type": "rotation", "axis": "Y", "value": 72},
+                                    {"type": "scale", "value": [0.08, 0.02, 0.02]}],
+                "color": [0.33, 0.33, 0.33, 1],
+                "children": ["CUBE"]
+            }, {
+                "transformations": [{"type": "translation", "value": [0.2, 0.9, 0.07]},
+                                    {"type": "rotation", "axis": "Y", "value": 144},
+                                    {"type": "scale", "value": [0.08, 0.02, 0.02]}],
+                "color": [0.33, 0.33, 0.33, 1],
+                "children": ["CUBE"]
+            }, {
+                "transformations": [{"type": "translation", "value": [0.2, 0.9, 0.07]},
+                                    {"type": "rotation", "axis": "Y", "value": 216},
+                                    {"type": "scale", "value": [0.08, 0.02, 0.02]}],
+                "color": [0.33, 0.33, 0.33, 1],
+                "children": ["CUBE"]
+            }, {
+                "transformations": [{"type": "translation", "value": [0.2, 0.9, 0.07]},
+                                    {"type": "rotation", "axis": "Y", "value": 288},
+                                    {"type": "scale", "value": [0.08, 0.02, 0.02]}],
+                "color": [0.33, 0.33, 0.33, 1],
+                "children": ["CUBE"]
+            }, {
+                "transformations": [{"type": "translation", "value": [0.2, 0.9, 0.07]},
+                                    {"type": "rotation", "axis": "Y", "value": 360},
+                                    {"type": "scale", "value": [0.08, 0.02, 0.02]}],
+                "color": [0.33, 0.33, 0.33, 1],
+                "children": ["CUBE"]
+            }]
+        }]
+    },
+    {
+        "transformations": [{"type": "translation", "value": [0.75, -0.08, 0.48]},
+                            {"type": "rotation", "axis": "Z", "value": 0},
+                            {"type": "rotation", "axis": "X", "value": 90}],
+        "children": [{
+            "transformations": [{"type": "scale", "value": [0.18, 0.18, 0.18]}],
+            "color": [0.38, 0.38, 0.38, 1],
+            "children": ["TORUS"]
+        },
+        {
+            "transformations": [{"type": "scale", "value": [0.13, 0.02, 0.13]}],
+            "color": [0.2549, 0.2549, 0.2549, 1],
+            "children": ["CYLINDER", {
+                "transformations": [{"type": "translation", "value": [0.2, -0.9, 0.07]},
+                                    {"type": "rotation", "axis": "Y", "value": 0},
+                                    {"type": "scale", "value": [0.08, 0.02, 0.02]}],
+                "color": [0.33, 0.33, 0.33, 1],
+                "children": ["CUBE"]
+            }, {
+                "transformations": [{"type": "translation", "value": [0.2, -0.9, 0.07]},
+                                    {"type": "rotation", "axis": "Y", "value": 72},
+                                    {"type": "scale", "value": [0.08, 0.02, 0.02]}],
+                "color": [0.33, 0.33, 0.33, 1],
+                "children": ["CUBE"]
+            }, {
+                "transformations": [{"type": "translation", "value": [0.2, -0.9, 0.07]},
+                                    {"type": "rotation", "axis": "Y", "value": 144},
+                                    {"type": "scale", "value": [0.08, 0.02, 0.02]}],
+                "color": [0.33, 0.33, 0.33, 1],
+                "children": ["CUBE"]
+            }, {
+                "transformations": [{"type": "translation", "value": [0.2, -0.9, 0.07]},
+                                    {"type": "rotation", "axis": "Y", "value": 216},
+                                    {"type": "scale", "value": [0.08, 0.02, 0.02]}],
+                "color": [0.33, 0.33, 0.33, 1],
+                "children": ["CUBE"]
+            }, {
+                "transformations": [{"type": "translation", "value": [0.2, -0.9, 0.07]},
+                                    {"type": "rotation", "axis": "Y", "value": 288},
+                                    {"type": "scale", "value": [0.08, 0.02, 0.02]}],
+                "color": [0.33, 0.33, 0.33, 1],
+                "children": ["CUBE"]
+            }, {
+                "transformations": [{"type": "translation", "value": [0.2, -0.9, 0.07]},
+                                    {"type": "rotation", "axis": "Y", "value": 360},
+                                    {"type": "scale", "value": [0.08, 0.02, 0.02]}],
+                "color": [0.33, 0.33, 0.33, 1],
+                "children": ["CUBE"]
+            }]
+        }]
+    },
+    {
+        "transformations": [{"type": "translation", "value": [0, 0.05, 0.48]},
+                            {"type": "scale", "value": [2.0, 0.01, 0.15]}],
+        "color": [0.2, 0.2, 0.2, 1],
+        "children": ["CUBE"]
+    },
+    {
+        "transformations": [{"type": "translation", "value": [0, -0.21, 0.48]},
+                            {"type": "scale", "value": [1.75, 0.01, 0.15]}],
+        "color": [0.2, 0.2, 0.2, 1],
+        "children": ["CUBE"]
+    },
+    {
+        "transformations": [{"type": "translation", "value": [-0.91, -0.08, 0.48]},
+                            {"type": "rotation", "axis": "Z", "value": -65},
+                            {"type": "scale", "value": [0.29, 0.01, 0.15]}],
+        "color": [0.2, 0.2, 0.2, 1],
+        "children": ["CUBE"]
+    },
+    {
+        "transformations": [{"type": "translation", "value": [0.91, -0.08, 0.48]},
+                            {"type": "rotation", "axis": "Z", "value": 65},
+                            {"type": "scale", "value": [0.29, 0.01, 0.15]}],
+        "color": [0.2, 0.2, 0.2, 1],
+        "children": ["CUBE"]
+    },
+    {
+        "transformations": [{"type": "translation", "value": [0, 0.05, -0.48]},
+                            {"type": "scale", "value": [2.0, 0.01, 0.15]}],
+        "color": [0.2, 0.2, 0.2, 1],
+        "children": ["CUBE"]
+    },
+    {
+        "transformations": [{"type": "translation", "value": [0, -0.21, -0.48]},
+                            {"type": "scale", "value": [1.75, 0.01, 0.15]}],
+        "color": [0.2, 0.2, 0.2, 1],
+        "children": ["CUBE"]
+    },
+    {
+        "transformations": [{"type": "translation", "value": [-0.91, -0.08, -0.48]},
+                            {"type": "rotation", "axis": "Z", "value": -65},
+                            {"type": "scale", "value": [0.29, 0.01, 0.15]}],
+        "color": [0.2, 0.2, 0.2, 1],
+        "children": ["CUBE"]
+    },
+    {
+        "transformations": [{"type": "translation", "value": [0.91, -0.08, -0.48]},
+                            {"type": "rotation", "axis": "Z", "value": 65},
+                            {"type": "scale", "value": [0.29, 0.01, 0.15]}],
+        "color": [0.2, 0.2, 0.2, 1],
+        "children": ["CUBE"]
+    },
+    {
+        "transformations": [{"type": "translation", "value": [0, 0.25, 0]},
+                            {"type": "rotation", "axis": "Y", "value": 0}],
+        "children": [{
+            "transformations": [{"type": "scale", "value": [0.8, 0.24, 0.6]}],
+            "children": ["CUBE"]
+        },
+        {
+            "transformations": [{"type": "translation", "value": [0, 0.12, 0]},
+                                {"type": "scale", "value": [0.5, 0.3, 0.5]}],
+            "children": ["SPHERE"]
+        },
+        {
+            "transformations": [{"type": "translation", "value": [0, 0.12, 0]},
+                                {"type": "translation", "value": [0, 0.15, 0]},
+                                {"type": "scale", "value": [0.1, 0.028, 0.1]}],
+            "children": ["CYLINDER"]
+        },
+        {
+            "transformations": [{"type": "translation", "value": [-0.35, 0, 0]},
+                                {"type": "rotation", "axis": "Y", "value": -90},
+                                {"type": "rotation", "axis": "X", "value": 0}],
+            "children": [{
+                "transformations": [{"type": "translation", "value": [0, 0.02, 0.05]},
+                                    {"type": "rotation", "axis": "Z", "value": 90},
+                                    {"type": "scale", "value": [0.15, 0.15, 0.15]}],
+                "children": ["CYLINDER"]
+            },
+            {
+                "transformations": [{"type": "translation", "value": [0, 0.03, 0.5]},
+                                    {"type": "rotation", "axis": "X", "value": 90},
+                                    {"type": "scale", "value": [0.055, 1.0, 0.055]}],
+                "color": [0.35, 0.35, 0.35, 1],
+                "children": ["CYLINDER"]
+            },
+            {
+                "transformations": [{"type": "translation", "value": [0, 0.03, 1.0]},
+                                    {"type": "rotation", "axis": "X", "value": 90},
+                                    {"type": "scale", "value": [0.05, 0.11, 0.05]}],
+                "color": [0.1, 0.1, 0.1, 1],
+                "children": "TORUS"
+            }]
+        }]
+    }]
+}
