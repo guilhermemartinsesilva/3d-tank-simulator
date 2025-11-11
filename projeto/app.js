@@ -121,6 +121,8 @@ class KeyController {
                 loadDefaultTankParameters();
                 updateTankParameters();
                 zoom = 1.0; // zoom normal
+                score = 0;
+                isGameModeActive = false;
                 cameraTheta = 40;
                 cameraGamma = 55;
                 cameraDistance = 4.0;
