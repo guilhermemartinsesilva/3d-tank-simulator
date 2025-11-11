@@ -114,9 +114,9 @@ let activeView = 2;   // when in single view, which camera to use (1..4)
 let view4Oblique = true; // toggle axonometric/oblique for view 4 with '8'
 let usePerspective = false; // toggle with '9'
 let renderMode = 1; 
-let cameraTheta = 45;
-let cameraGamma = 35; 
-let cameraDistance = 10;
+let cameraTheta = 30;
+let cameraGamma = 55; 
+let cameraDistance = 15;
 let tankModel = null;
 
 let showKeysPanel = true; // começa visível
@@ -251,7 +251,7 @@ class KeyController {
                 updateTankParameters();
                 zoom = 1.0; // zoom normal
                 cameraTheta = 45;
-                cameraGamma = 35;
+                cameraGamma = 60;
                 view4Oblique = true;
                 usePerspective = false;
             },
