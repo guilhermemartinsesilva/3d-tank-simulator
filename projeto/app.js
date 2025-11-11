@@ -456,7 +456,7 @@ function loadNode(node, path="/") {
         case "/TANK/":
             tankMatrix = modelView().slice();
             break;
-        case "/TANK/TURRET/CANNON/BARREL/":
+        case "/TANK/TURRET/CANNON/TIP/":
             const cannonMatrix = modelView(); // matriz acumulada até à boca do canhão
             const modelMatrix = MV.mult(currentViewInverse, cannonMatrix); // remove componente da view
 
@@ -549,6 +549,11 @@ async function loadDefaultTankParameters() {
         let barrelRotTransf = getNodeTransformation(barrelNode, {"type": "rotation", "axis": "X"});
         
         rc = barrelRotTransf["value"];
+
+        let leftWheel0Node = getNode(`/TANK/WHEEL_LEFT_0/`, tankModel);
+        let leftWheel0RotTransf = getNodeTransformation(leftWheel0Node, {"type": "rotation", "axis": "X"});
+
+        rg = leftWheel0RotTransf["value"];
     });
 }
 
@@ -568,6 +573,17 @@ function updateTankParameters() {
     let barrelNode = getNode("/TANK/TURRET/CANNON/BARREL/", tankModel);
     let barrelRotTransf = getNodeTransformation(barrelNode, {"type": "rotation", "axis": "X"});
     updateNodeTransformation(barrelRotTransf, {"type": "rotation", "axis": "X", "value": rc});
+
+    for(let i=0; i<6; i++) {
+        let leftWheelNode = getNode(`/TANK/WHEEL_LEFT_${i}/`, tankModel);
+        let rightWheelNode = getNode(`/TANK/WHEEL_RIGHT_${i}/`, tankModel);
+
+        let leftWheelRotTransf = getNodeTransformation(leftWheelNode, {"type": "rotation", "axis": "Z"});
+        let rightWheelRotTransf = getNodeTransformation(rightWheelNode, {"type": "rotation", "axis": "Z"});
+
+        updateNodeTransformation(leftWheelRotTransf, {"type": "rotation", "axis": "Z", "value": rg});
+        updateNodeTransformation(rightWheelRotTransf, {"type": "rotation", "axis": "Z", "value": rg});
+    }
 }
 
 // Posição inicial do Tanque: Centro do chassis é [0, 0.5, 0] para ficar no chão (Y=0)
@@ -662,7 +678,6 @@ function setup(shaders) {
 
     // --- Chão xadrez melhorado ---
     function drawGround(tile_size, num_tiles) {
-        const half = (num_tiles * tile_size) / 2;
         for (let i = -num_tiles / 2; i < num_tiles / 2; i++) {
             for (let j = -num_tiles / 2; j < num_tiles / 2; j++) {
                 pushMatrix();
