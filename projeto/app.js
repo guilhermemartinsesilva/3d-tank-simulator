@@ -473,7 +473,7 @@ function getNode(target, node, currentPath="/") {
     }
 
     let name = node["name"];
-    let currentPath = currentPath + name + "/";
+    currentPath = currentPath + name + "/";
 
     if(currentPath === target) {
         return node;
