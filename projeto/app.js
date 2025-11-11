@@ -755,17 +755,36 @@ function setup(shaders) {
     }
 
     function drawTomatoes() {
-        for (let t of tomatoes) {
-            pushMatrix();
-            multTranslation(t.pos);
-            multScale([tomatoRadius, tomatoRadius, tomatoRadius]);
-
-            // --- Corpo do tomate ---
-            setColor([1, 0.1, 0.1, 1]); // vermelho tomate
-            uploadModelView();
-            SPHERE.draw(gl, program, mode);
-            popMatrix();
-        }
+        for (let t of tomatoes) { 
+            pushMatrix(); 
+            multTranslation(t.pos); 
+            multScale([tomatoRadius, tomatoRadius, tomatoRadius]); 
+            // --- Corpo do tomate --- 
+            setColor([1, 0, 0, 1]); // vermelho tomate 
+            uploadModelView(); 
+            SPHERE.draw(gl, program, gl.TRIANGLES); 
+            // --- “Cabo” verde --- 
+            pushMatrix(); 
+            multTranslation([0, 0.8, 0]); 
+            multScale([0.1, 0.3, 0.1]); 
+            setColor([0, 0.5, 0, 1]); // verde escuro 
+            uploadModelView(); 
+            CYLINDER.draw(gl, program, gl.TRIANGLES); 
+            popMatrix(); 
+            
+            // --- Folhinhas --- 
+            for (let i = 0; i < 5; i++) {
+                pushMatrix(); 
+                multRotationY(i * 72); 
+                multTranslation([0.2, 0.75, 0]); 
+                multScale([0.25, 0.02, 0.1]); 
+                setColor([0, 0.6, 0.1, 1]); 
+                uploadModelView(); 
+                CUBE.draw(gl, program, gl.TRIANGLES); 
+                popMatrix(); 
+            } 
+            popMatrix(); 
+        } 
     }
 
     function drawScene() {
