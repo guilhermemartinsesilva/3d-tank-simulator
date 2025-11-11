@@ -208,37 +208,37 @@ class KeyController {
             "runOnce": false
         },
         'O': {"command": () => { // gira o tanque para a esquerda
-                tankDir += 2 * speedMultiplier;
+                tankDir += 1 * speedMultiplier;
                 updateTankParameters();
             },
             "runOnce": false
         },
         'P': {"command": () => { // gira o tanque para a direita
-                tankDir -= 2 * speedMultiplier;
+                tankDir -= 1 * speedMultiplier;
                 updateTankParameters();
             }, 
             "runOnce": false
         },
         'S': {"command": () => {
-                if (rc < 10) rc += 2 * speedMultiplier; // limite superior para não atravessar o corpo
+                if (rc < 10) rc += 0.5 * speedMultiplier; // limite superior para não atravessar o corpo
                 updateTankParameters();
             },
             "runOnce": false
         },
         'W': {"command": () => {
-                if (rc > -10) rc -= 2 * speedMultiplier; // limite inferior
+                if (rc > -10) rc -= 0.5 * speedMultiplier; // limite inferior
                 updateTankParameters();
             },
             "runOnce": false
         },
         'A': {"command": () => {
-                rb += 3 * speedMultiplier; // roda cabine para a esquerda
+                rb += 1 * speedMultiplier; // roda cabine para a esquerda
                 updateTankParameters();
             },
             "runOnce": false
         },
         'D': {"command": () => {
-                rb -= 3 * speedMultiplier; // roda cabine para a direita
+                rb -= 1 * speedMultiplier; // roda cabine para a direita
                 updateTankParameters();
             },
             "runOnce": false
