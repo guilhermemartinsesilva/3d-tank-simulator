@@ -93,13 +93,13 @@ class KeyController {
             "runOnce": false
         },
         'S': {"command": () => {
-                if (rc < 10) rc += 0.5 * speedMultiplier; // limite superior para não atravessar o corpo
+                if (rc < 10) rc += 1 * speedMultiplier; // limite superior para não atravessar o corpo
                 updateTankParameters();
             },
             "runOnce": false
         },
         'W': {"command": () => {
-                if (rc > -10) rc -= 0.5 * speedMultiplier; // limite inferior
+                if (rc > -10) rc -= 1 * speedMultiplier; // limite inferior
                 updateTankParameters();
             },
             "runOnce": false
