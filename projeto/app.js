@@ -10,6 +10,97 @@ import * as MV from '../../libs/MV.js';
 import { vec3 } from "../libs/MV.js";
 import { loadJSONFile } from "../../libs/utils.js";
 
+// --- Variáveis Globais de Jogo ---
+let isGameModeActive = false;
+let score = 0;
+let currentTarget = null;
+const mapLimit = 6.0;     // Limite de coordenadas X/Z para aparecer alvos
+const targetRadius = 0.2; // Raio do alvo em unidades de mundo
+const targetY = 0.2;      // Y-offset para o alvo
+const tomatoRadius = 0.05; // Raio do projétil (aproximado)
+const safeDistance = 3.0; // Distância mínima do tanque para gerar o alvo
+
+// --- Funções de Lógica de Jogo ---
+
+function startGame() {
+    isGameModeActive = true;
+    score = 0;
+    document.getElementById("start-button").textContent = "Reiniciar Jogo (X)";
+    document.getElementById("game-score").textContent = `Pontuação: 0`;
+    spawnTarget();
+}
+
+function endGame() {
+    if (!isGameModeActive) return; // Evita terminar se já estiver terminado
+    isGameModeActive = false;
+    currentTarget = null;
+    document.getElementById("start-button").textContent = "Iniciar Jogo";
+}
+
+function spawnTarget() {
+    let x, z, distance;
+    const tankX = tankPos[0];
+    const tankZ = tankPos[2];
+
+    do {
+        // Gera x e z aleatórios
+        x = (Math.random() * 2 * mapLimit - mapLimit);
+        z = (Math.random() * 2 * mapLimit - mapLimit);
+
+        // Calcula distância do tanque
+        distance = Math.sqrt((x - tankX) ** 2 + (z - tankZ) ** 2);
+
+    } while (
+        distance < safeDistance ||
+        Math.abs(x) > mapLimit * 0.5 || // evita frente e trás
+        Math.abs(z) < mapLimit * 0.3    // evita muito perto do centro
+    );
+
+    currentTarget = {
+        pos: [x, targetY, z],
+        radius: targetRadius
+    };
+}
+
+
+function checkCollisions() {
+    if (!isGameModeActive || !currentTarget) return;
+
+    let hitTomatoIndex = -1;
+
+    for (let i = 0; i < tomatoes.length; i++) {
+        const t = tomatoes[i];
+        
+        // Distância 3D entre o centro do tomate e o centro do alvo
+        const dx = t.pos[0] - currentTarget.pos[0];
+        const dy = t.pos[1] - currentTarget.pos[1];
+        const dz = t.pos[2] - currentTarget.pos[2];
+        const distanceSquared = dx * dx + dy * dy + dz * dz;
+
+        const minDistance = tomatoRadius + targetRadius;
+        const minDistanceSquared = minDistance * minDistance;
+
+        if (distanceSquared < minDistanceSquared) {
+            // Colisão!
+            hitTomatoIndex = i;
+            break; // Encontrada a primeira colisão, processa
+        }
+    }
+    
+    if (hitTomatoIndex !== -1) {
+        // Remove o tomate que atingiu
+        tomatoes.splice(hitTomatoIndex, 1);
+        
+        // Aumenta a pontuação
+        score++;
+        document.getElementById("game-score").textContent = `Pontuação: ${score}`;
+        
+        // Gera um novo alvo
+        spawnTarget();
+    }
+}
+
+
 // Multi / single viewport control
 let multiView = true; // start with 4 viewports
 let activeView = 2;   // when in single view, which camera to use (1..4)
@@ -166,6 +257,11 @@ class KeyController {
                 });
             },
             "runOnce": false
+        },
+        'X': {"command": () => {
+                if (isGameModeActive) endGame();
+                else startGame();
+            },
         },
         "ARROWUP": {"command": () => {
                 cameraGamma += 2 * speedMultiplier;
@@ -454,6 +550,25 @@ function setup(shaders) {
         }
     }
 
+    function drawTarget() {
+        if (!currentTarget) return;
+        pushMatrix();
+        // Usa a posição gerada em spawnTarget
+        multTranslation(currentTarget.pos); 
+        multRotationX(90);
+        multRotationY(90);
+        multScale([currentTarget.radius, currentTarget.radius, currentTarget.radius]); 
+        
+        // Cor vermelha do tomate
+        setColor([1, 0, 0, 1]); 
+        
+        // Desenha uma esfera
+        uploadModelView();
+        CYLINDER.draw(gl, program, mode);
+        
+        popMatrix();
+    }
+
     // --- Lagartas do tanque ---
     // function drawTrackSegment() {
     //     // Segmento individual da lagarta (retângulo achatado)
@@ -730,8 +845,10 @@ function setup(shaders) {
         for (let t of tomatoes) {
             pushMatrix();
             multTranslation(t.pos);
-            multScale([0.08, 0.08, 0.08]);
-            gl.uniform4fv(gl.getUniformLocation(program, "u_color"),[1, 0.1, 0.1, 1]);
+            multScale([tomatoRadius, tomatoRadius, tomatoRadius]);
+
+            // --- Corpo do tomate ---
+            setColor([1, 0.1, 0.1, 1]); // vermelho tomate
             uploadModelView();
             SPHERE.draw(gl, program, mode);
             popMatrix();
@@ -743,10 +860,13 @@ function setup(shaders) {
         currentViewInverse = MV.inverse(viewMatrix);
 
         drawGround(0.3, 24);
+        drawTarget();
 
         if (renderMode != 0) {
             mode = gl.TRIANGLES;
             drawTank();
+            drawTarget();
+            drawTomatoes();
         }
 
         mode = gl.LINES;
@@ -783,6 +903,10 @@ function setup(shaders) {
         }
 
         tomatoes = activeTomatoes; // Atualiza a lista com apenas os ativos
+
+        if (isGameModeActive) {
+            checkCollisions(); // Verifica se algum tomate acertou no alvo
+        }
 
         if (multiView) {
             // Modo 4 views
