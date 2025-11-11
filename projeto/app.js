@@ -441,10 +441,10 @@ function loadNode(node, path="/") {
     }
 
     switch(currentPath.toUpperCase()) {
-        case "/TANK":
+        case "/TANK/":
             tankMatrix = modelView().slice();
             break;
-        case "/TANK/TURRET/BARREL":
+        case "/TANK/TURRET/BARREL/":
             const cannonMatrix = modelView(); // matriz acumulada até à boca do canhão
             const modelMatrix = MV.mult(currentViewInverse, cannonMatrix); // remove componente da view
 
