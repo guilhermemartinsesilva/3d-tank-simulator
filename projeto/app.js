@@ -121,8 +121,9 @@ class KeyController {
                 loadDefaultTankParameters();
                 updateTankParameters();
                 zoom = 1.0; // zoom normal
-                cameraTheta = 45;
-                cameraGamma = 60;
+                cameraTheta = 40;
+                cameraGamma = 55;
+                cameraDistance = 4.0;
                 view4Oblique = true;
                 usePerspective = false;
             },
@@ -224,9 +225,9 @@ let activeView = 2;   // when in single view, which camera to use (1..4)
 let view4Oblique = true; // toggle axonometric/oblique for view 4 with '8'
 let usePerspective = false; // toggle with '9'
 let renderMode = 1; 
-let cameraTheta = 30;
+let cameraTheta = 40;
 let cameraGamma = 55; 
-let cameraDistance = 15;
+let cameraDistance = 4.0;
 let tankModel = null;
 
 let showKeysPanel = true; // começa visível
@@ -659,7 +660,7 @@ function drawTarget() {
     multTranslation(currentTarget.pos);
     multRotationX(90);
     multRotationY(90);
-    multScale([currentTarget.radius * 0.5, currentTarget.radius * 0.11, currentTarget.radius * 0.5]);
+    multScale([currentTarget.radius * 0.7, currentTarget.radius * 0.11, currentTarget.radius * 0.7]);
     setColor([1, 0, 0, 1]);
     uploadModelView();
     CYLINDER.draw(gl, program, mode);
@@ -669,7 +670,7 @@ function drawTarget() {
     multTranslation(currentTarget.pos); 
     multRotationX(90);
     multRotationY(90);
-    multScale([currentTarget.radius * 0.8, currentTarget.radius * 0.1, currentTarget.radius * 0.8]); 
+    multScale([currentTarget.radius * 1.1, currentTarget.radius * 0.1, currentTarget.radius * 1.1]); 
     setColor([1, 1, 1, 1]); 
     uploadModelView();
     CYLINDER.draw(gl, program, mode);
@@ -679,7 +680,7 @@ function drawTarget() {
     multTranslation(currentTarget.pos);
     multRotationX(90);
     multRotationY(90);
-    multScale([currentTarget.radius * 1.1, currentTarget.radius * 0.09, currentTarget.radius * 1.1]);
+    multScale([currentTarget.radius * 1.5, currentTarget.radius * 0.09, currentTarget.radius * 1.5]);
     setColor([1, 0, 0, 1]);
     uploadModelView();
     CYLINDER.draw(gl, program, mode);
@@ -886,20 +887,24 @@ function setup(shaders) {
             // Modo de 1 view ativa
             gl.viewport(0, 0, gl.canvas.width, gl.canvas.height);
 
+            // Variáveis comuns para a projeção
+            const fov = 45 / zoom;
+            // Para as Views 1, 2, 3
+            const baseProjStatic = usePerspective
+                ? perspective(fov, aspect, 0.5, 20) // near clipping 0.5
+                : ortho(-aspect * zoom, aspect * zoom, -zoom, zoom, 0.5, 20); // near clipping 0.5
+            // Para a View 4 (Axonométrica/Oblíqua)
+            const baseProjView4 = ortho(-aspect * zoom, aspect * zoom, -zoom, zoom, 0.5, 20); // near clipping 0.5
+
             if (activeView == 4) {
-                const baseProjection = ortho(-aspect * zoom, aspect * zoom, -zoom, zoom, 0.01, 20);
-                const shouldShear = view4Oblique && activeView === 4;
-                mProjection = shouldShear ? MV.mult(baseProjection, obliqueMatrix) : baseProjection;
-                uploadProjection();
+                // View 4: Aplica cisalhamento se view4Oblique for TRUE
+                mProjection = view4Oblique ? MV.mult(baseProjView4, obliqueMatrix) : baseProjView4;
             } else {
-                const fov = 45 / zoom; // quanto maior o zoom, menor o ângulo de visão (efeito de zoom)
-            const baseProjection = usePerspective
-                ? perspective(fov, aspect, 0.01, 20)
-                : ortho(-aspect * zoom, aspect * zoom, -zoom, zoom, 0.01, 20);
-            const shouldShear = view4Oblique && activeView === 4;
-            mProjection = shouldShear ? MV.mult(baseProjection, obliqueMatrix) : baseProjection;
-            uploadProjection();
+                // Views 1, 2, 3: Aplica Perspetiva ou Ortogonal
+                mProjection = baseProjStatic;
             }
+
+            uploadProjection();
             
             pushMatrix();
             // Usa a view ativa baseada no activeView
