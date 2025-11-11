@@ -10,133 +10,6 @@ import * as MV from '../../libs/MV.js';
 import { vec3 } from "../libs/MV.js";
 import { loadJSONFile } from "../../libs/utils.js";
 
-// --- Variáveis Globais de Jogo ---
-let isGameModeActive = false;
-let score = 0;
-let currentTarget = null;
-
-const mapLimit = 6.0;     // Limite de coordenadas X/Z para aparecer alvos
-const targetRadius = 0.2; // Raio do alvo em unidades de mundo
-const targetY = 0.2;      // Y-offset para o alvo
-const tomatoRadius = 0.05; // Raio do projétil (aproximado)
-const safeDistance = 3.0; // Distância mínima do tanque para gerar o alvo
-
-// --- Funções de Lógica de Jogo ---
-
-function startGame() {
-    isGameModeActive = true;
-    score = 0;
-
-    document.getElementById("start-button").textContent = "End Game (X)";
-    document.getElementById("game-score").textContent = `Score: 0`;
-    spawnTarget();
-}
-
-function endGame() {
-    if (!isGameModeActive) return; // Evita terminar se já estiver terminado
-
-    isGameModeActive = false;
-    currentTarget = null;
-    document.getElementById("start-button").textContent = "Start Game (X)";
-}
-
-document.getElementById("start-button").addEventListener("click", () => {
-    isGameModeActive ? endGame() : startGame();
-});
-
-function spawnTarget() {
-    let x, z, distance;
-    const tankX = tankPos[0];
-    const tankZ = tankPos[2];
-
-    do {
-        // Gera x e z aleatórios
-        x = (Math.random() * 2 * mapLimit - mapLimit);
-        z = (Math.random() * 2 * mapLimit - mapLimit);
-
-        // Calcula distância do tanque
-        distance = Math.sqrt((x - tankX) ** 2 + (z - tankZ) ** 2);
-
-    } while (
-        distance < safeDistance ||
-        Math.abs(x) > mapLimit * 0.5 || // evita frente e trás
-        Math.abs(z) < mapLimit * 0.3    // evita muito perto do centro
-    );
-
-    currentTarget = {
-        pos: [x, targetY, z],
-        radius: targetRadius
-    };
-}
-
-
-function checkCollisions() {
-    if (!isGameModeActive || !currentTarget) return;
-
-    let hitTomatoIndex = -1;
-
-    for (let i = 0; i < tomatoes.length; i++) {
-        const t = tomatoes[i];
-        
-        // Distância 3D entre o centro do tomate e o centro do alvo
-        const dx = t.pos[0] - currentTarget.pos[0];
-        const dy = t.pos[1] - currentTarget.pos[1];
-        const dz = t.pos[2] - currentTarget.pos[2];
-        const distanceSquared = dx * dx + dy * dy + dz * dz;
-
-        const minDistance = tomatoRadius + targetRadius;
-        const minDistanceSquared = minDistance * minDistance;
-
-        if (distanceSquared < minDistanceSquared) {
-            // Colisão!
-            hitTomatoIndex = i;
-            break; // Encontrada a primeira colisão, processa
-        }
-    }
-    
-    if (hitTomatoIndex !== -1) {
-        // Remove o tomate que atingiu
-        tomatoes.splice(hitTomatoIndex, 1);
-        
-        // Aumenta a pontuação
-        score++;
-        document.getElementById("game-score").textContent = `Score: ${score}`;
-        
-        // Gera um novo alvo
-        spawnTarget();
-    }
-}
-
-
-// Multi / single viewport control
-let multiView = true; // start with 4 viewports
-let activeView = 2;   // when in single view, which camera to use (1..4)
-let view4Oblique = true; // toggle axonometric/oblique for view 4 with '8'
-let usePerspective = false; // toggle with '9'
-let renderMode = 1; 
-let cameraTheta = 30;
-let cameraGamma = 55; 
-let cameraDistance = 15;
-let tankModel = null;
-
-let showKeysPanel = true; // começa visível
-
-// --- Variáveis para Projeção Oblíqua ---
-// Cavalier (rho=1.0, alpha=45deg)
-const rho = 1;
-const alphaRad = Math.PI / 4;
-const lambdaX = rho * Math.cos(alphaRad);
-const lambdaY = rho * Math.sin(alphaRad);
-
-// Matriz de Cisalhamento para Obliqua
-const obliqueMatrix = MV.mat4(
-    1, 0, lambdaX, 0,
-    0, 1, lambdaY, 0,
-    0, 0, 1, 0,
-    0, 0, 0, 1
-);
-// --- Fim das variáveis de Projeção Oblíqua ---
-
 class KeyController {
     instance = null;
 
@@ -345,6 +218,37 @@ class KeyController {
     }
 }
 
+// Multi / single viewport control
+let multiView = true; // start with 4 viewports
+let activeView = 2;   // when in single view, which camera to use (1..4)
+let view4Oblique = true; // toggle axonometric/oblique for view 4 with '8'
+let usePerspective = false; // toggle with '9'
+let renderMode = 1; 
+let cameraTheta = 30;
+let cameraGamma = 55; 
+let cameraDistance = 15;
+let tankModel = null;
+
+let showKeysPanel = true; // começa visível
+
+// --- Variáveis para Projeção Oblíqua ---
+// Cavalier (rho=1.0, alpha=45deg)
+const rho = 1;
+const alphaRad = Math.PI / 4;
+const lambdaX = rho * Math.cos(alphaRad);
+const lambdaY = rho * Math.sin(alphaRad);
+
+// Matriz de Cisalhamento para Obliqua
+const obliqueMatrix = MV.mat4(
+    1, 0, lambdaX, 0,
+    0, 1, lambdaY, 0,
+    0, 0, 1, 0,
+    0, 0, 0, 1
+);
+// --- Fim das variáveis de Projeção Oblíqua ---
+
+const cameraTargetY = 0.4;
+
 // --- Variáveis Globais (Parâmetros do Modelo e Vistas) ---
 let rg = 0; // Rotação das rodas
 let rb = 0; // Rotação da cabine (Y-axis)
@@ -373,6 +277,103 @@ let currentViewInverse = MV.mat4();
 let gl;
 let program;
 let mode;
+let canvas;
+
+// --- Variáveis Globais de Jogo ---
+let isGameModeActive = false;
+let score = 0;
+let currentTarget = null;
+
+const mapLimit = 6.0;     // Limite de coordenadas X/Z para aparecer alvos
+const targetRadius = 0.2; // Raio do alvo em unidades de mundo
+const targetY = 0.2;      // Y-offset para o alvo
+const tomatoRadius = 0.05; // Raio do projétil (aproximado)
+const safeDistance = 3.0; // Distância mínima do tanque para gerar o alvo
+
+// --- Funções de Lógica de Jogo ---
+function startGame() {
+    isGameModeActive = true;
+    score = 0;
+
+    document.getElementById("start-button").textContent = "End Game (X)";
+    document.getElementById("game-score").textContent = `Score: 0`;
+    spawnTarget();
+}
+
+function endGame() {
+    if (!isGameModeActive) return; // Evita terminar se já estiver terminado
+
+    isGameModeActive = false;
+    currentTarget = null;
+    document.getElementById("start-button").textContent = "Start Game (X)";
+}
+
+document.getElementById("start-button").addEventListener("click", () => {
+    isGameModeActive ? endGame() : startGame();
+});
+
+function spawnTarget() {
+    let x, z, distance;
+    const tankX = tankPos[0];
+    const tankZ = tankPos[2];
+
+    do {
+        // Gera x e z aleatórios
+        x = (Math.random() * 2 * mapLimit - mapLimit);
+        z = (Math.random() * 2 * mapLimit - mapLimit);
+
+        // Calcula distância do tanque
+        distance = Math.sqrt((x - tankX) ** 2 + (z - tankZ) ** 2);
+
+    } while (
+        distance < safeDistance ||
+        Math.abs(x) > mapLimit * 0.5 || // evita frente e trás
+        Math.abs(z) < mapLimit * 0.3    // evita muito perto do centro
+    );
+
+    currentTarget = {
+        pos: [x, targetY, z],
+        radius: targetRadius
+    };
+}
+
+
+function checkCollisions() {
+    if (!isGameModeActive || !currentTarget) return;
+
+    let hitTomatoIndex = -1;
+
+    for (let i = 0; i < tomatoes.length; i++) {
+        const t = tomatoes[i];
+        
+        // Distância 3D entre o centro do tomate e o centro do alvo
+        const dx = t.pos[0] - currentTarget.pos[0];
+        const dy = t.pos[1] - currentTarget.pos[1];
+        const dz = t.pos[2] - currentTarget.pos[2];
+        const distanceSquared = dx * dx + dy * dy + dz * dz;
+
+        const minDistance = tomatoRadius + targetRadius;
+        const minDistanceSquared = minDistance * minDistance;
+
+        if (distanceSquared < minDistanceSquared) {
+            // Colisão!
+            hitTomatoIndex = i;
+            break; // Encontrada a primeira colisão, processa
+        }
+    }
+    
+    if (hitTomatoIndex !== -1) {
+        // Remove o tomate que atingiu
+        tomatoes.splice(hitTomatoIndex, 1);
+        
+        // Aumenta a pontuação
+        score++;
+        document.getElementById("game-score").textContent = `Score: ${score}`;
+        
+        // Gera um novo alvo
+        spawnTarget();
+    }
+}
 
 function uploadMatrix(name, m) {
     gl.uniformMatrix4fv(gl.getUniformLocation(program, name), false, flatten(m));
@@ -597,9 +598,161 @@ function updateTankParameters() {
     }
 }
 
+function getDynamicView() {
+    const cameraPos = calculateCameraPosition(cameraTheta, cameraGamma, cameraDistance);
+    // O alvo da câmara é a posição atual do tanque
+    const lookAtTarget = vec3([tankPos[0], cameraTargetY, tankPos[2]]);
+    
+    // lookAt(posição da câmara, alvo, up)
+    return lookAt(cameraPos, lookAtTarget, vec3([0, 1, 0]));
+}
+
+function getView4Matrix() {
+    const dynamicView = getDynamicView();
+    if (!view4Oblique) return dynamicView;
+    const tankTarget = [tankPos[0], cameraTargetY, tankPos[2], 1];
+
+    const targetInView = MV.mult(dynamicView, tankTarget);
+    const zRef = targetInView[2];
+    const compensation = MV.translate([-lambdaX * zRef, -lambdaY * zRef, 0]);
+    return MV.mult(compensation, dynamicView);
+}
+
+function resize_canvas() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+    aspect = canvas.width / canvas.height;
+    gl.viewport(0, 0, canvas.width, canvas.height);
+}
+
+function calculateCameraPosition(theta, gamma, distance) {
+    // Converte ângulos para radianos
+    const thetaRad = theta * Math.PI / 180;
+    const gammaRad = gamma * Math.PI / 180;
+    
+    // Calcula posição da câmara usando coordenadas esféricas
+    const x = distance * Math.cos(gammaRad) * Math.sin(thetaRad);
+    const y = distance * Math.sin(gammaRad);
+    const z = distance * Math.cos(gammaRad) * Math.cos(thetaRad);
+    
+    return vec3([x, y, z]);
+}
+
+// --- Chão xadrez ---
+function drawGround(tile_size, num_tiles) {
+    for (let i = -num_tiles / 2; i < num_tiles / 2; i++) {
+        for (let j = -num_tiles / 2; j < num_tiles / 2; j++) {
+            pushMatrix();
+            multTranslation([i * tile_size, -0.01, j * tile_size]);
+            multScale([tile_size, 0.01, tile_size]);
+            gl.uniform4fv(gl.getUniformLocation(program, "u_color"), ((i + j) % 2 === 0) ? [0.8, 0.8, 0.8, 1] : [0.4, 0.4, 0.4, 1]);
+            uploadModelView();
+            CUBE.draw(gl, program, gl.TRIANGLES);
+            popMatrix();
+        }
+    }
+}
+
+function drawTarget() {
+    if (!currentTarget) return;
+    pushMatrix();
+    multTranslation(currentTarget.pos);
+    multRotationX(90);
+    multRotationY(90);
+    multScale([currentTarget.radius * 0.5, currentTarget.radius * 0.11, currentTarget.radius * 0.5]);
+    setColor([1, 0, 0, 1]);
+    uploadModelView();
+    CYLINDER.draw(gl, program, mode);
+    popMatrix();
+
+    pushMatrix();
+    multTranslation(currentTarget.pos); 
+    multRotationX(90);
+    multRotationY(90);
+    multScale([currentTarget.radius * 0.8, currentTarget.radius * 0.1, currentTarget.radius * 0.8]); 
+    setColor([1, 1, 1, 1]); 
+    uploadModelView();
+    CYLINDER.draw(gl, program, mode);
+    popMatrix();
+
+    pushMatrix();
+    multTranslation(currentTarget.pos);
+    multRotationX(90);
+    multRotationY(90);
+    multScale([currentTarget.radius * 1.1, currentTarget.radius * 0.09, currentTarget.radius * 1.1]);
+    setColor([1, 0, 0, 1]);
+    uploadModelView();
+    CYLINDER.draw(gl, program, mode);
+    popMatrix();
+}
+
+// --- Tanque completo ---
+function drawTank() {
+    if(tankModel == null) {
+        loadDefaultTankParameters().then(() => {
+            loadNode(tankModel);
+        });
+    } else {
+        loadNode(tankModel);
+    }
+}
+
+function drawTomatoes() {
+    for (let t of tomatoes) { 
+        pushMatrix(); 
+        multTranslation(t.pos); 
+        multScale([tomatoRadius, tomatoRadius, tomatoRadius]); 
+        // --- Corpo do tomate --- 
+        setColor([1, 0, 0, 1]); // vermelho tomate 
+        uploadModelView(); 
+        SPHERE.draw(gl, program, gl.TRIANGLES); 
+        // --- “Cabo” verde --- 
+        pushMatrix(); 
+        multTranslation([0, 0.8, 0]); 
+        multScale([0.1, 0.3, 0.1]); 
+        setColor([0, 0.5, 0, 1]); // verde escuro 
+        uploadModelView(); 
+        CYLINDER.draw(gl, program, gl.TRIANGLES); 
+        popMatrix(); 
+        
+        // --- Folhinhas --- 
+        for (let i = 0; i < 5; i++) {
+            pushMatrix(); 
+            multRotationY(i * 72); 
+            multTranslation([0.2, 0.75, 0]); 
+            multScale([0.25, 0.02, 0.1]); 
+            setColor([0, 0.6, 0.1, 1]); 
+            uploadModelView(); 
+            CUBE.draw(gl, program, gl.TRIANGLES); 
+            popMatrix(); 
+        } 
+        popMatrix(); 
+    } 
+}
+
+function drawScene() {
+    const viewMatrix = modelView();
+    currentViewInverse = MV.inverse(viewMatrix);
+
+    drawGround(0.3, 24);
+    drawTarget();
+
+    if (renderMode != 0) {
+        mode = gl.TRIANGLES;
+        drawTank();
+        drawTarget();
+        drawTomatoes();
+    }
+
+    mode = gl.LINES;
+    gl.lineWidth(0.1);
+    drawTank();
+    drawTomatoes();
+}
+
 // Posição inicial do Tanque: Centro do chassis é [0, 0.5, 0] para ficar no chão (Y=0)
 function setup(shaders) {
-    let canvas = document.getElementById("gl-canvas");
+    canvas = document.getElementById("gl-canvas");
 
     /** @type WebGL2RenderingContext */
     gl = setupWebGL(canvas);
@@ -625,27 +778,6 @@ function setup(shaders) {
         4: lookAt(vec3([0, 0.4, 3.5]), vec3([0, 0.4, 0]), vec3([0, 1, 0]))
     };
 
-    const cameraTargetY = 0.4;
-    function getDynamicView() {
-        const cameraPos = calculateCameraPosition(cameraTheta, cameraGamma, cameraDistance);
-        // O alvo da câmara é a posição atual do tanque
-        const lookAtTarget = vec3([tankPos[0], cameraTargetY, tankPos[2]]);
-        
-        // lookAt(posição da câmara, alvo, up)
-        return lookAt(cameraPos, lookAtTarget, vec3([0, 1, 0]));
-    }
-
-    function getView4Matrix() {
-        const dynamicView = getDynamicView();
-        if (!view4Oblique) return dynamicView;
-        const tankTarget = [tankPos[0], cameraTargetY, tankPos[2], 1];
-
-        const targetInView = MV.mult(dynamicView, tankTarget);
-        const zRef = targetInView[2];
-        const compensation = MV.translate([-lambdaX * zRef, -lambdaY * zRef, 0]);
-        return MV.mult(compensation, dynamicView);
-    }
-
     canvas.onwheel = function(event) {
         event.preventDefault(); // Evita scroll da página
         const zoomFactor = event.deltaY * 0.005; 
@@ -663,240 +795,6 @@ function setup(shaders) {
     });
 
     window.requestAnimationFrame(render);
-
-    function resize_canvas() {
-        canvas.width = window.innerWidth;
-        canvas.height = window.innerHeight;
-        aspect = canvas.width / canvas.height;
-        gl.viewport(0, 0, canvas.width, canvas.height);
-    }
-
-
-    function calculateCameraPosition(theta, gamma, distance) {
-        // Converte ângulos para radianos
-        const thetaRad = theta * Math.PI / 180;
-        const gammaRad = gamma * Math.PI / 180;
-        
-        // Calcula posição da câmara usando coordenadas esféricas
-        const x = distance * Math.cos(gammaRad) * Math.sin(thetaRad);
-        const y = distance * Math.sin(gammaRad);
-        const z = distance * Math.cos(gammaRad) * Math.cos(thetaRad);
-        
-        return vec3([x, y, z]);
-    }
-
-    // --- Chão xadrez melhorado ---
-    function drawGround(tile_size, num_tiles) {
-        for (let i = -num_tiles / 2; i < num_tiles / 2; i++) {
-            for (let j = -num_tiles / 2; j < num_tiles / 2; j++) {
-                pushMatrix();
-                multTranslation([i * tile_size, -0.01, j * tile_size]);
-                multScale([tile_size, 0.01, tile_size]);
-                gl.uniform4fv(gl.getUniformLocation(program, "u_color"), ((i + j) % 2 === 0) ? [0.8, 0.8, 0.8, 1] : [0.4, 0.4, 0.4, 1]);
-                uploadModelView();
-                CUBE.draw(gl, program, gl.TRIANGLES);
-                popMatrix();
-            }
-        }
-    }
-
-    function drawTarget() {
-        if (!currentTarget) return;
-        pushMatrix();
-        multTranslation(currentTarget.pos);
-        multRotationX(90);
-        multRotationY(90);
-        multScale([currentTarget.radius * 0.5, currentTarget.radius * 0.11, currentTarget.radius * 0.5]);
-        setColor([1, 0, 0, 1]);
-        uploadModelView();
-        CYLINDER.draw(gl, program, mode);
-        popMatrix();
-    
-        pushMatrix();
-        multTranslation(currentTarget.pos); 
-        multRotationX(90);
-        multRotationY(90);
-        multScale([currentTarget.radius * 0.8, currentTarget.radius * 0.1, currentTarget.radius * 0.8]); 
-        setColor([1, 1, 1, 1]); 
-        uploadModelView();
-        CYLINDER.draw(gl, program, mode);
-        popMatrix();
-    
-        pushMatrix();
-        multTranslation(currentTarget.pos);
-        multRotationX(90);
-        multRotationY(90);
-        multScale([currentTarget.radius * 1.1, currentTarget.radius * 0.09, currentTarget.radius * 1.1]);
-        setColor([1, 0, 0, 1]);
-        uploadModelView();
-        CYLINDER.draw(gl, program, mode);
-        popMatrix();
-    }
-
-
-    // Canhão
-    // function drawCannon() {
-    //     // --- Parte móvel do canhão (inclui a base cilíndrica agora) ---
-    //     // 2. Aplica a rotação de elevação do canhão (rc)
-    //     multRotationX(rc); 
-
-    //     // Base esférica/Cilíndrica (AGORA MÓVEL)
-    //     // Posiciona o cilindro relativo ao pivô para que pareça no mesmo lugar,
-    //     // mas agora gira com o canhão.
-    //     pushMatrix();
-    //     // A posição do cilindro é [0, -0.28, 0] e o pivô é [0, -0.3, -0.05]
-    //     // Ajustamos a translação local: [0, 0.02, 0.05]
-    //     multTranslation([0, 0.02, 0.05]); 
-    //     multRotationZ(90);
-    //     multScale([0.15, 0.15, 0.15]); 
-    //     setColor(TANK_COLOUR);
-    //     uploadModelView();
-    //     CYLINDER.draw(gl, program, mode);
-    //     popMatrix();
-
-    //     // --- Corpo do canhão (dois tubos alinhados) ---
-    //     const barrelLength = 1.0;
-    //     const barrelRadius = 0.055;
-
-    //     // Tubo principal (cinzento)
-    //     pushMatrix();
-    //     multTranslation([0, 0.03, barrelLength / 2]); // desloca metade para a frente
-    //     multRotationX(90);
-    //     multScale([barrelRadius, barrelLength, barrelRadius]);
-    //     setColor([0.35, 0.35, 0.35, 1]); // cinzento
-    //     uploadModelView();
-    //     CYLINDER.draw(gl, program, mode);
-    //     popMatrix();
-
-    //     // Boca do canhão (Torus)
-    //     pushMatrix();
-    //     multTranslation([0, 0.03, barrelLength]); // ponta final do canhão
-    
-        // const cannonMatrix = modelView(); // matriz acumulada até à boca do canhão
-        // const modelMatrix = MV.mult(currentViewInverse, cannonMatrix); // remove componente da view
-
-        // // Posição: extrai da matriz (coluna 3)
-        // cannonTipPosition = [modelMatrix[0][3], modelMatrix[1][3], modelMatrix[2][3]];
-
-        // const forwardVec = MV.mult(modelMatrix, [0, 0, -1, 0]);
-        // cannonDirection = MV.normalize([-forwardVec[0], -forwardVec[1], -forwardVec[2]]);
-        
-    //     multRotationX(90); // roda o torus para o plano certo
-    //     multScale([0.05, 0.11, 0.05]); // tamanho e espessura do aro
-
-    //     setColor([0.1, 0.1, 0.1, 1]);
-    //     uploadModelView();
-    //     TORUS.draw(gl, program, mode);
-    //     popMatrix();
-
-    //     // popMatrix();
-    // }
-
-    // --- Cabine melhorada ---
-    // function drawCabin() {
-    //     multRotationY(rb);
-    //     // Torre da cabine
-    //     pushMatrix();
-    //     multScale([0.8, 0.24, 0.6]);
-    //     uploadModelView();
-    //     CUBE.draw(gl, program, mode);
-    //     popMatrix();
-
-    //     // Posição no topo da torre
-    //     drawDome();
-
-    //     // Ponto de fixação do canhão
-    //     pushMatrix();
-    //     multTranslation([-0.35, 0, 0]);
-    //     multRotationY(-90);
-    //     drawCannon();
-    //     popMatrix();
-    // }
-
-    // --- Tanque completo ---
-    function drawTank() {
-        if(tankModel == null) {
-            loadDefaultTankParameters().then(() => {
-                loadNode(tankModel);
-            });
-        } else {
-            loadNode(tankModel);
-        }
-        
-
-        // pushMatrix();
-        // multTranslation(tankPos); // posição global
-        // multRotationY(tankDir);
-
-        
-        // // Escala global do tanque
-        // multScale([0.45, 0.45, 0.45]);
-        // multTranslation([0, -0.2, 0]);
-        
-        // tankMatrix = modelView().slice();
-        
-        // drawBase();
-        
-        // pushMatrix();
-        // multTranslation([0, 0.25, 0]);
-        // drawCabin();
-        // popMatrix();
-
-        // popMatrix();
-    }
-
-    function drawTomatoes() {
-        for (let t of tomatoes) { 
-            pushMatrix(); 
-            multTranslation(t.pos); 
-            multScale([tomatoRadius, tomatoRadius, tomatoRadius]); 
-            // --- Corpo do tomate --- 
-            setColor([1, 0, 0, 1]); // vermelho tomate 
-            uploadModelView(); 
-            SPHERE.draw(gl, program, gl.TRIANGLES); 
-            // --- “Cabo” verde --- 
-            pushMatrix(); 
-            multTranslation([0, 0.8, 0]); 
-            multScale([0.1, 0.3, 0.1]); 
-            setColor([0, 0.5, 0, 1]); // verde escuro 
-            uploadModelView(); 
-            CYLINDER.draw(gl, program, gl.TRIANGLES); 
-            popMatrix(); 
-            
-            // --- Folhinhas --- 
-            for (let i = 0; i < 5; i++) {
-                pushMatrix(); 
-                multRotationY(i * 72); 
-                multTranslation([0.2, 0.75, 0]); 
-                multScale([0.25, 0.02, 0.1]); 
-                setColor([0, 0.6, 0.1, 1]); 
-                uploadModelView(); 
-                CUBE.draw(gl, program, gl.TRIANGLES); 
-                popMatrix(); 
-            } 
-            popMatrix(); 
-        } 
-    }
-
-    function drawScene() {
-        const viewMatrix = modelView();
-        currentViewInverse = MV.inverse(viewMatrix);
-
-        drawGround(0.3, 24);
-        drawTarget();
-
-        if (renderMode != 0) {
-            mode = gl.TRIANGLES;
-            drawTank();
-            drawTarget();
-            drawTomatoes();
-        }
-
-        mode = gl.LINES;
-        gl.lineWidth(0.1);
-        drawTank();
-        drawTomatoes();
-    }
 
     // --- Renderização ---
     function render() {
@@ -1025,8 +923,6 @@ function setup(shaders) {
             popMatrix();
         }
     }
-
-
 }
 
 const urls = ["shader.vert", "shader.frag"];
