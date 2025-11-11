@@ -133,12 +133,19 @@ class KeyController {
         },
         'Z': {"command": () => {
                 const startOffset = 0.57; // Ajuste pequeno para garantir que começa no canhão
-                    
-                const startPos = vec3([
-                    cannonTipPosition[0] - cannonDirection[0] * startOffset,
-                    cannonTipPosition[1] - cannonDirection[1] * startOffset,
-                    cannonTipPosition[2] - cannonDirection[2] * startOffset 
+                const startOffset2 = 0.11;
+                let startPos = vec3([
+                    cannonTipPosition[0] - cannonDirection[0] * startOffset2, 
+                    cannonTipPosition[1] - cannonDirection[2] * startOffset2, 
+                    cannonTipPosition[2] - cannonDirection[2] * startOffset2
                 ]);
+                if (multiView) {
+                    startPos = vec3([
+                        cannonTipPosition[0] - cannonDirection[0] * startOffset,
+                        cannonTipPosition[1] - cannonDirection[1] * startOffset,
+                        cannonTipPosition[2] - cannonDirection[2] * startOffset 
+                    ]);
+                } 
                 // Usa a posição e direção do canhão que foram calculadas
                 tomatoes.push({
                     pos: startPos, // Trabalha com cópia em coordenadas globais
