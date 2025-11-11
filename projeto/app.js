@@ -9,7 +9,6 @@ import * as TORUS from '../../libs/objects/torus.js';
 import * as MV from '../../libs/MV.js';
 import { vec3 } from "../libs/MV.js";
 
-
 // --- Variáveis Globais de Jogo ---
 let isGameModeActive = false;
 let score = 0;
@@ -99,7 +98,6 @@ function checkCollisions() {
         spawnTarget();
     }
 }
-
 
 
 // Multi / single viewport control
@@ -243,9 +241,6 @@ class KeyController {
                 cameraGamma = 35;
                 view4Oblique = true;
                 usePerspective = false;
-                isGameModeActive = false;
-                score = 0;
-                currentTarget = null;
             },
             "runOnce": true
         },
@@ -268,22 +263,22 @@ class KeyController {
             },
         },
         "ARROWUP": {"command": () => {
-                cameraGamma += 1 * speedMultiplier;
+                cameraGamma += 2 * speedMultiplier;
             },
             "runOnce": false
         },
         "ARROWDOWN": {"command": () => {
-                cameraGamma -= 1 * speedMultiplier;
+                cameraGamma -= 2 * speedMultiplier;
             },
             "runOnce": false
         },
         "ARROWLEFT": {"command": () => {
-                cameraTheta += 1 * speedMultiplier;
+                cameraTheta += 2 * speedMultiplier;
             },
             "runOnce": false
         },
         "ARROWRIGHT": {"command": () => {
-                cameraTheta -= 1 * speedMultiplier;
+                cameraTheta -= 2 * speedMultiplier;
             },
             "runOnce": false
         }
@@ -405,9 +400,9 @@ function setup(shaders) {
     }
 
     canvas.onwheel = function(event) {
-        event.preventDefault();
+        event.preventDefault(); // Evita scroll da página
         const zoomFactor = event.deltaY * 0.005; 
-        zoom = Math.max(0.1, zoom + zoomFactor);
+        zoom = Math.max(0.1, zoom + zoomFactor); // Limite mínimo de zoom
     }
 
     let controller = KeyController.getInstance();
@@ -418,11 +413,6 @@ function setup(shaders) {
 
     document.addEventListener("keyup", (event) => {
         controller.deactivateKey(event.key);
-    });
-
-    document.getElementById("start-button").addEventListener("click", () => {
-        if (isGameModeActive) endGame();
-        else startGame();
     });
 
     window.requestAnimationFrame(render);
@@ -478,26 +468,26 @@ function setup(shaders) {
         }
     }
 
-function drawTarget() {
-    if (!currentTarget) return;
-    pushMatrix();
-    // Usa a posição gerada em spawnTarget
-    multTranslation(currentTarget.pos); 
-    multRotationX(90);
-    multRotationY(90);
-    multScale([currentTarget.radius, currentTarget.radius, currentTarget.radius]); 
-    
-    // Cor vermelha do tomate
-    setColor([1, 0, 0, 1]); 
-    
-    // Desenha uma esfera
-    uploadModelView();
-    CYLINDER.draw(gl, program, mode);
-    
-    popMatrix();
-}
+    function drawTarget() {
+        if (!currentTarget) return;
+        pushMatrix();
+        // Usa a posição gerada em spawnTarget
+        multTranslation(currentTarget.pos); 
+        multRotationX(90);
+        multRotationY(90);
+        multScale([currentTarget.radius, currentTarget.radius, currentTarget.radius]); 
+        
+        // Cor vermelha do tomate
+        setColor([1, 0, 0, 1]); 
+        
+        // Desenha uma esfera
+        uploadModelView();
+        CYLINDER.draw(gl, program, mode);
+        
+        popMatrix();
+    }
 
-        // --- Lagartas do tanque ---
+    // --- Lagartas do tanque ---
     function drawTrackSegment() {
         // Segmento individual da lagarta (retângulo achatado)
         pushMatrix();
@@ -768,50 +758,28 @@ function drawTarget() {
         for (let t of tomatoes) {
             pushMatrix();
             multTranslation(t.pos);
-            multScale([0.08, 0.08, 0.08]);
-            setColor([1, 0.1, 0.1, 1]);
+            multScale([tomatoRadius, tomatoRadius, tomatoRadius]);
+
+            // --- Corpo do tomate ---
+            setColor([1, 0.1, 0.1, 1]); // vermelho tomate
             uploadModelView();
-            SPHERE.draw(gl, program, gl.TRIANGLES);
-
-            // --- “Cabo” verde ---
-            pushMatrix();
-            multTranslation([0, 0.8, 0]);
-            multScale([0.1, 0.3, 0.1]);
-            setColor([0, 0.5, 0, 1]); // verde escuro
-            uploadModelView();
-            CYLINDER.draw(gl, program, gl.TRIANGLES);
-            popMatrix();
-
-            // --- Folhinhas ---
-            for (let i = 0; i < 5; i++) {
-                pushMatrix();
-                multRotationY(i * 72);
-                multTranslation([0.2, 0.75, 0]);
-                multScale([0.25, 0.02, 0.1]);
-                setColor([0, 0.6, 0.1, 1]);
-                uploadModelView();
-                CUBE.draw(gl, program, gl.TRIANGLES);
-                popMatrix();
-            }
-
+            SPHERE.draw(gl, program, mode);
             popMatrix();
         }
     }
-
 
     function drawScene() {
         const viewMatrix = modelView();
         currentViewInverse = MV.inverse(viewMatrix);
 
         drawGround(0.3, 24);
-
         drawTarget();
 
         if (renderMode != 0) {
             mode = gl.TRIANGLES;
+            drawTank();
             drawTarget();
             drawTomatoes();
-            drawTank();
         }
 
         mode = gl.LINES;
