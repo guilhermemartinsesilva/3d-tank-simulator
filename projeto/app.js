@@ -253,9 +253,16 @@ class KeyController {
             "runOnce": true
         },
         'Z': {"command": () => {
+                const startOffset = 0.57; // Ajuste pequeno para garantir que começa no canhão
+                    
+                const startPos = vec3([
+                    cannonTipPosition[0] - cannonDirection[0] * startOffset,
+                    cannonTipPosition[1] - cannonDirection[1] * startOffset,
+                    cannonTipPosition[2] - cannonDirection[2] * startOffset
+                ]);
                 // Usa a posição e direção do canhão que foram calculadas
                 tomatoes.push({
-                    pos: vec3([...cannonTipPosition]), // Trabalha com cópia em coordenadas globais
+                    pos: startPos, // Trabalha com cópia em coordenadas globais
                     vel: vec3([
                         cannonDirection[0] * tomatoSpeed * speedMultiplier,
                         cannonDirection[1] * tomatoSpeed * speedMultiplier,
@@ -528,9 +535,14 @@ function setup(shaders) {
         4: lookAt(vec3([0, 0.4, 3.5]), vec3([0, 0.4, 0]), vec3([0, 1, 0]))
     };
 
+    const cameraTargetY = 0.4;
     function getDynamicView() {
         const cameraPos = calculateCameraPosition(cameraTheta, cameraGamma, cameraDistance);
-        return lookAt(cameraPos, vec3([0, 0.4, 0]), vec3([0, 1, 0]));
+        // O alvo da câmara é a posição atual do tanque
+        const lookAtTarget = vec3([tankPos[0], cameraTargetY, tankPos[2]]);
+        
+        // lookAt(posição da câmara, alvo, up)
+        return lookAt(cameraPos, lookAtTarget, vec3([0, 1, 0]));
     }
 
     const targetPoint = [0, 0.4, 0, 1];
@@ -538,8 +550,9 @@ function setup(shaders) {
     function getView4Matrix() {
         const dynamicView = getDynamicView();
         if (!view4Oblique) return dynamicView;
+        const tankTarget = [tankPos[0], cameraTargetY, tankPos[2], 1];
 
-        const targetInView = MV.mult(dynamicView, targetPoint);
+        const targetInView = MV.mult(dynamicView, tankTarget);
         const zRef = targetInView[2];
         const compensation = MV.translate([-lambdaX * zRef, -lambdaY * zRef, 0]);
         return MV.mult(compensation, dynamicView);
