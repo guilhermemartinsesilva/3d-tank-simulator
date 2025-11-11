@@ -27,7 +27,7 @@ function startGame() {
     isGameModeActive = true;
     score = 0;
 
-    document.getElementById("start-button").textContent = "Encerrar Jogo (X)";
+    document.getElementById("start-button").textContent = "Encerrar Jogo";
     document.getElementById("game-score").textContent = `Pontuação: 0`;
     spawnTarget();
 }
@@ -37,7 +37,7 @@ function endGame() {
 
     isGameModeActive = false;
     currentTarget = null;
-    document.getElementById("start-button").textContent = "Iniciar Jogo (X)";
+    document.getElementById("start-button").textContent = "Iniciar Jogo";
 }
 
 document.getElementById("start-button").addEventListener("click", () => {
@@ -197,6 +197,7 @@ class KeyController {
                 tankPos[0] += Math.cos(tankDir * Math.PI / 180) * moveSpeed;
                 tankPos[2] -= Math.sin(tankDir * Math.PI / 180) * moveSpeed;
                 rg -= 10 * speedMultiplier;
+                updateTankParameters();
             },
             "runOnce": false
         },
@@ -204,46 +205,50 @@ class KeyController {
                 tankPos[0] -= Math.cos(tankDir * Math.PI / 180) * moveSpeed;
                 tankPos[2] += Math.sin(tankDir * Math.PI / 180) * moveSpeed;
                 rg += 10 * speedMultiplier;
+                updateTankParameters();
             },
             "runOnce": false
         },
         'O': {"command": () => { // gira o tanque para a esquerda
                 tankDir += 2 * speedMultiplier;
+                updateTankParameters();
             },
             "runOnce": false
         },
         'P': {"command": () => { // gira o tanque para a direita
                 tankDir -= 2 * speedMultiplier;
+                updateTankParameters();
             }, 
             "runOnce": false
         },
         'S': {"command": () => {
                 if (rc < 10) rc += 2 * speedMultiplier; // limite superior para não atravessar o corpo
+                updateTankParameters();
             },
             "runOnce": false
         },
         'W': {"command": () => {
                 if (rc > -10) rc -= 2 * speedMultiplier; // limite inferior
+                updateTankParameters();
             },
             "runOnce": false
         },
         'A': {"command": () => {
                 rb += 3 * speedMultiplier; // roda cabine para a esquerda
+                updateTankParameters();
             },
             "runOnce": false
         },
         'D': {"command": () => {
                 rb -= 3 * speedMultiplier; // roda cabine para a direita
+                updateTankParameters();
             },
             "runOnce": false
         },
         'R': {"command": () => {
                 // Reset posição e rotações do tanque
-                tankPos = vec3([0, 0.185, 0]);
-                tankDir = 0;
-                rg = 0;  // rodas
-                rb = 0;  // cabine
-                rc = 0;  // canhão
+                loadDefaultTankParameters();
+                updateTankParameters();
                 zoom = 1.0; // zoom normal
                 cameraTheta = 45;
                 cameraGamma = 35;
@@ -444,7 +449,7 @@ function loadNode(node, path="/") {
         case "/TANK/":
             tankMatrix = modelView().slice();
             break;
-        case "/TANK/TURRET/BARREL/":
+        case "/TANK/TURRET/CANNON/BARREL/":
             const cannonMatrix = modelView(); // matriz acumulada até à boca do canhão
             const modelMatrix = MV.mult(currentViewInverse, cannonMatrix); // remove componente da view
 
@@ -465,6 +470,29 @@ function loadNode(node, path="/") {
     }
 
     popMatrix();
+}
+
+function getNodeTransformation(node, transformation) {
+    let transformations = node["transformations"];
+
+    for(let t of transformations) {
+        let found = true;
+
+        for(let [k, v] of Object.entries(t)) {
+            if(k != "value" && (!transformation[k] || transformation[k] != v)) {
+                found = false;
+                break;
+            }
+        }
+
+        if(found) {
+            return t;
+        }
+    }
+}
+
+function updateNodeTransformation(transformation, newTransformation) {
+    Object.assign(transformation, newTransformation);
 }
 
 function getNode(target, node, currentPath="/") {
@@ -492,12 +520,47 @@ function getNode(target, node, currentPath="/") {
     return null;
 }
 
-function updateNode(target, newNode) {
-    let targetNode = getNode(target, tankModel);
+async function loadDefaultTankParameters() {
+    return await loadJSONFile("tank.json").then(tankData => {
+        tankModel = tankData;
 
-    if (targetNode !== null) {
-        Object.assign(targetNode, newNode);
-    }
+        let tankNode = getNode("/TANK/", tankModel);
+        let tankPosTransf = getNodeTransformation(tankNode, {"type": "translation"});
+        
+        tankPos = tankPosTransf["value"];
+        
+        let tankRotTransf = getNodeTransformation(tankNode, {"type": "rotation", "axis": "Y"});
+        
+        tankDir = tankRotTransf["value"];
+        
+        let turretNode = getNode("/TANK/TURRET/", tankModel);
+        let turretRotTransf = getNodeTransformation(turretNode, {"type": "rotation", "axis": "Y"});
+        
+        rb = turretRotTransf["value"];
+        
+        let barrelNode = getNode("/TANK/TURRET/CANNON/BARREL/", tankModel);
+        let barrelRotTransf = getNodeTransformation(barrelNode, {"type": "rotation", "axis": "X"});
+        
+        rc = barrelRotTransf["value"];
+    });
+}
+
+function updateTankParameters() {
+    let tankNode = getNode("/TANK/", tankModel);
+    
+    let tankPosTransf = getNodeTransformation(tankNode, {"type": "translation"});
+    updateNodeTransformation(tankPosTransf, {"type": "translation", "value": tankPos});
+    
+    let tankRotTransf = getNodeTransformation(tankNode, {"type": "rotation", "axis": "Y"});
+    updateNodeTransformation(tankRotTransf, {"type": "rotation", "axis": "Y", "value": tankDir});
+
+    let turretNode = getNode("/TANK/TURRET/", tankModel);
+    let turretRotTransf = getNodeTransformation(turretNode, {"type": "rotation", "axis": "Y"});
+    updateNodeTransformation(turretRotTransf, {"type": "rotation", "axis": "Y", "value": rb});
+
+    let barrelNode = getNode("/TANK/TURRET/CANNON/BARREL/", tankModel);
+    let barrelRotTransf = getNodeTransformation(barrelNode, {"type": "rotation", "axis": "X"});
+    updateNodeTransformation(barrelRotTransf, {"type": "rotation", "axis": "X", "value": rc});
 }
 
 // Posição inicial do Tanque: Centro do chassis é [0, 0.5, 0] para ficar no chão (Y=0)
@@ -702,13 +765,13 @@ function setup(shaders) {
     // --- Tanque completo ---
     function drawTank() {
         if(tankModel == null) {
-            loadJSONFile("tank.json").then(tankData => {
-                tankModel = tankData;
-                loadNode(tankData);
+            loadDefaultTankParameters().then(() => {
+                loadNode(tankModel);
             });
         } else {
             loadNode(tankModel);
         }
+        
 
         // pushMatrix();
         // multTranslation(tankPos); // posição global

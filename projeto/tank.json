@@ -1,9 +1,8 @@
 {
     "name": "TANK",
-    "transformations": [{"type": "translation", "value": [0, 0.185, 0]},
+    "transformations": [{"type": "translation", "value": [0, 0.09, 0]},
                         {"type": "rotation", "axis": "Y", "value": 0},
-                        {"type": "scale", "value": [0.45, 0.45, 0.45]},
-                        {"type": "translation", "value": [0, -0.2, 0]}],
+                        {"type": "scale", "value": [0.45, 0.45, 0.45]}],
     "color": [0.6, 0.5, 0.3, 1],
     "children": [{
         "name": "BODY",
