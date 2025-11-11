@@ -14,6 +14,7 @@ import { loadJSONFile } from "../../libs/utils.js";
 let isGameModeActive = false;
 let score = 0;
 let currentTarget = null;
+
 const mapLimit = 6.0;     // Limite de coordenadas X/Z para aparecer alvos
 const targetRadius = 0.2; // Raio do alvo em unidades de mundo
 const targetY = 0.2;      // Y-offset para o alvo
@@ -25,17 +26,23 @@ const safeDistance = 3.0; // Distância mínima do tanque para gerar o alvo
 function startGame() {
     isGameModeActive = true;
     score = 0;
-    document.getElementById("start-button").textContent = "Reiniciar Jogo (X)";
+
+    document.getElementById("start-button").textContent = "Encerrar Jogo (X)";
     document.getElementById("game-score").textContent = `Pontuação: 0`;
     spawnTarget();
 }
 
 function endGame() {
     if (!isGameModeActive) return; // Evita terminar se já estiver terminado
+
     isGameModeActive = false;
     currentTarget = null;
-    document.getElementById("start-button").textContent = "Iniciar Jogo";
+    document.getElementById("start-button").textContent = "Iniciar Jogo (X)";
 }
+
+document.getElementById("start-button").addEventListener("click", () => {
+    isGameModeActive ? endGame() : startGame();
+});
 
 function spawnTarget() {
     let x, z, distance;
@@ -259,9 +266,9 @@ class KeyController {
             "runOnce": false
         },
         'X': {"command": () => {
-                if (isGameModeActive) endGame();
-                else startGame();
+                isGameModeActive ? endGame() : startGame();
             },
+            "runOnce": true
         },
         "ARROWUP": {"command": () => {
                 cameraGamma += 2 * speedMultiplier;
@@ -329,7 +336,6 @@ class KeyController {
 }
 
 // --- Variáveis Globais (Parâmetros do Modelo e Vistas) ---
-let ag = 0; // Exemplo para o futuro tomate/garra
 let rg = 0; // Rotação das rodas
 let rb = 0; // Rotação da cabine (Y-axis)
 let rc = 0; // Rotação do canhão (X-axis)
@@ -341,7 +347,6 @@ let tankSpeed = 0.02;      // velocidade de movimento
 // Parâmetros de Câmera/Projeção
 let zoom = 1.0;
 let mProjection;
-let mView;
 let aspect;
 
 let tomatoes = [];
@@ -374,7 +379,7 @@ function setColor(color) {
     }
 }
 
-function loadNode(node) {
+function loadNode(node, path="/") {
     if(typeof node === "string") {
         uploadModelView();
 
@@ -399,6 +404,8 @@ function loadNode(node) {
     pushMatrix();
 
     let name = node["name"];
+    let currentPath = path + name + "/";
+
     let color = node["color"];
 
     for(let t of node["transformations"]) {
@@ -433,9 +440,19 @@ function loadNode(node) {
         setColor(color)
     }
 
-    switch(name.toUpperCase()) {
-        case "TANK":
+    switch(currentPath.toUpperCase()) {
+        case "/TANK":
             tankMatrix = modelView().slice();
+            break;
+        case "/TANK/TURRET/BARREL":
+            const cannonMatrix = modelView(); // matriz acumulada até à boca do canhão
+            const modelMatrix = MV.mult(currentViewInverse, cannonMatrix); // remove componente da view
+
+            // Posição: extrai da matriz (coluna 3)
+            cannonTipPosition = [modelMatrix[0][3], modelMatrix[1][3], modelMatrix[2][3]];
+
+            const forwardVec = MV.mult(modelMatrix, [0, 0, -1, 0]);
+            cannonDirection = MV.normalize([-forwardVec[0], -forwardVec[1], -forwardVec[2]]);
             break;
     }
     
@@ -443,11 +460,44 @@ function loadNode(node) {
 
     if(children.length != 0) {
         for(let n of children) {
-            loadNode(n);
+            loadNode(n, currentPath);
         }
     }
 
     popMatrix();
+}
+
+function getNode(target, node, currentPath="/") {
+    if(typeof node === "string") {
+        return null;
+    }
+
+    let name = node["name"];
+    let currentPath = currentPath + name + "/";
+
+    if(currentPath === target) {
+        return node;
+    }
+    
+    if (target.startsWith(currentPath) && node["children"].length > 0) {
+        for(let n of node["children"]) {
+            let result = getNode(target, n, currentPath);
+
+            if (result !== null) {
+                return result;
+            }
+        }
+    }
+
+    return null;
+}
+
+function updateNode(target, newNode) {
+    let targetNode = getNode(target, tankModel);
+
+    if (targetNode !== null) {
+        Object.assign(targetNode, newNode);
+    }
 }
 
 // Posição inicial do Tanque: Centro do chassis é [0, 0.5, 0] para ficar no chão (Y=0)
@@ -569,150 +619,10 @@ function setup(shaders) {
         popMatrix();
     }
 
-    // --- Lagartas do tanque ---
-    // function drawTrackSegment() {
-    //     // Segmento individual da lagarta (retângulo achatado)
-    //     pushMatrix();
-    //     multScale([0.35, 0.01, 0.15]); // Comprimento, altura, largura
-    //     setColor([0.2, 0.2, 0.2, 1]);
-    //     uploadModelView();
-    //     CUBE.draw(gl, program, mode);
-    //     popMatrix();
-    // }
-
-
-    // function drawTrack(side) {
-    //     // side: 1 para direito, -1 para esquerdo
-    //     const trackZ = 0.48 * side;
-    //     const trackY = -0.03; // Posição vertical da lagarta
-        
-    //     pushMatrix();
-    //     multTranslation([0, trackY + 0.08, trackZ]);
-    //     multScale([2.0, 0.01, 0.15]); // Comprimento, altura, largura
-    //     setColor([0.2, 0.2, 0.2, 1]);
-    //     uploadModelView();
-    //     CUBE.draw(gl, program, mode); 
-    //     popMatrix();
-        
-    //     pushMatrix();
-    //     multTranslation([0, trackY - 0.18, trackZ]);
-    //     drawTrackSegment();
-    //     multScale([1.75, 0.01, 0.15]); // Comprimento, altura, largura
-    //     setColor([0.2, 0.2, 0.2, 1]);
-    //     uploadModelView();
-    //     CUBE.draw(gl, program, mode); 
-    //     popMatrix();
-        
-    //     // Segmentos frontais (ligam superior e inferior)
-    //     pushMatrix();
-    //     multTranslation([-0.91, trackY - 0.05, trackZ]);
-    //     multRotationZ(-65);
-    //     multScale([0.29, 0.01, 0.15]); // Comprimento, altura, largura
-    //     setColor([0.2, 0.2, 0.2, 1]);
-    //     uploadModelView();
-    //     CUBE.draw(gl, program, mode); 
-    //     popMatrix();
-        
-    //     pushMatrix();
-    //     multTranslation([0.91, trackY - 0.05, trackZ]);
-    //     multRotationZ(65);
-    //     multScale([0.29, 0.01, 0.15]); // Comprimento, altura, largura
-    //     setColor([0.2, 0.2, 0.2, 1]);
-    //     uploadModelView();
-    //     CUBE.draw(gl, program, mode); 
-    //     popMatrix();   
-    // }
-
-
-    // --- Roda melhorada ---
-    // function drawWheel(isLeft) {
-    //     multRotationX(90);
-        
-    //     // Aro da roda
-    //     pushMatrix();
-    //     multScale([0.18, 0.18, 0.18]);
-    //     setColor([97/255, 97/255, 97/255, 1]);
-    //     uploadModelView();
-    //     TORUS.draw(gl, program, mode);
-    //     popMatrix();
-
-    //     // Centro da roda
-    //     pushMatrix();
-    //     multScale([0.13, 0.02, 0.13]);
-    //     setColor([65/255, 65/255, 65/255, 1]);
-    //     uploadModelView();
-    //     CYLINDER.draw(gl, program, mode);
-    //     // “Raios” (efeito de jante)
-    //     for (let i = 0; i < 5; i++) {
-    //         pushMatrix(); 
-    //         const offsetZ = isLeft ? -0.9 : 0.9;
-    //         multTranslation([0.2, offsetZ, 0.07]);
-    //         multRotationY(i * (360 / 5));  // 5 braços
-    //         multScale([0.08, 0.02, 0.02]);
-    //         setColor([85/255, 85/255, 85/255, 1]);
-    //         uploadModelView();
-    //         CUBE.draw(gl, program, mode);
-    //         popMatrix(); 
-    //     }
-    //     popMatrix();   
-    // }
-
-    // --- Base melhorada ---
-    // function drawBase() {
-    //     setColor(TANK_COLOUR);
-    //     // Corpo principal da base
-    //     pushMatrix();
-    //     multScale([1.50, 0.25, 0.9]);
-    //     uploadModelView();
-    //     CUBE.draw(gl, program, mode);
-    //     popMatrix(); 
-
-    //     // Detalhes laterais
-    //     pushMatrix();
-    //     multTranslation([0, 0.1, 0.45]);
-    //     multScale([1.61, 0.1, 0.05]);
-    //     uploadModelView();
-    //     CUBE.draw(gl, program, mode);
-    //     popMatrix();
-
-    //     pushMatrix();
-    //     multTranslation([0, 0.1, -0.45]);
-    //     multScale([1.61, 0.1, 0.05]);
-    //     uploadModelView();
-    //     CUBE.draw(gl, program, mode);
-    //     popMatrix();
-
-    //     // Rodas
-    //     const wheelY = -0.08;
-    //     const wheelZ = 0.48;
-    //     const xPos = [-0.75, -0.45, -0.15, 0.15, 0.45, 0.75];
-    //     for (let x of xPos) {
-    //         // lado direito
-    //         pushMatrix();
-    //         multTranslation([x, wheelY, wheelZ]);
-    //         multRotationZ(rg);
-    //         drawWheel(false);
-    //         popMatrix();
-    //         // lado esquerdo
-    //         pushMatrix();
-    //         multTranslation([x, wheelY, -wheelZ]);
-    //         multRotationZ(rg);
-    //         drawWheel(true);
-    //         popMatrix();
-    //     }
-
-    //     //lagarta direita
-    //     drawTrack(1);
-
-    //     drawTrack(-1);
-    // }
-
 
     // Canhão
     // function drawCannon() {
     //     // --- Parte móvel do canhão (inclui a base cilíndrica agora) ---
-    //     // 1. Move o pivô para o centro de rotação
-    //     // multTranslation([0, ]);
     //     // 2. Aplica a rotação de elevação do canhão (rc)
     //     multRotationX(rc); 
 
@@ -747,15 +657,15 @@ function setup(shaders) {
     //     // Boca do canhão (Torus)
     //     pushMatrix();
     //     multTranslation([0, 0.03, barrelLength]); // ponta final do canhão
+    
+        // const cannonMatrix = modelView(); // matriz acumulada até à boca do canhão
+        // const modelMatrix = MV.mult(currentViewInverse, cannonMatrix); // remove componente da view
 
-    //     const cannonMatrix = modelView(); // matriz acumulada até à boca do canhão
-    //     const modelMatrix = MV.mult(currentViewInverse, cannonMatrix); // remove componente da view
+        // // Posição: extrai da matriz (coluna 3)
+        // cannonTipPosition = [modelMatrix[0][3], modelMatrix[1][3], modelMatrix[2][3]];
 
-    //     // Posição: extrai da matriz (coluna 3)
-    //     cannonTipPosition = [modelMatrix[0][3], modelMatrix[1][3], modelMatrix[2][3]];
-
-    //     const forwardVec = MV.mult(modelMatrix, [0, 0, -1, 0]);
-    //     cannonDirection = MV.normalize([-forwardVec[0], -forwardVec[1], -forwardVec[2]]);
+        // const forwardVec = MV.mult(modelMatrix, [0, 0, -1, 0]);
+        // cannonDirection = MV.normalize([-forwardVec[0], -forwardVec[1], -forwardVec[2]]);
         
     //     multRotationX(90); // roda o torus para o plano certo
     //     multScale([0.05, 0.11, 0.05]); // tamanho e espessura do aro
@@ -766,26 +676,6 @@ function setup(shaders) {
     //     popMatrix();
 
     //     // popMatrix();
-    // }
-
-    // // --- Cúpula no topo da torre ---
-    // function drawDome() {
-    //     // Posiciona a cúpula no topo da torre
-    //     // Escala para fazer uma semi-esfera (achatada na vertical)
-    //     pushMatrix();
-    //     multTranslation([0, 0.12, 0]); 
-    //     multScale([0.5, 0.3, 0.5]);
-    //     uploadModelView();
-    //     SPHERE.draw(gl, program, mode);
-    //     popMatrix();
-
-    //     pushMatrix();
-    //     multTranslation([0, 0.12, 0]);
-    //     multTranslation([0, 0.15, 0]);
-    //     multScale([0.1, 0.028, 0.1]);
-    //     uploadModelView();
-    //     CYLINDER.draw(gl, program, mode);
-    //     popMatrix();
     // }
 
     // --- Cabine melhorada ---
