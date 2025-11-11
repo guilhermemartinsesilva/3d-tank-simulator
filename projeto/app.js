@@ -263,7 +263,7 @@ class KeyController {
                 const startPos = vec3([
                     cannonTipPosition[0] - cannonDirection[0] * startOffset,
                     cannonTipPosition[1] - cannonDirection[1] * startOffset,
-                    cannonTipPosition[2] - cannonDirection[2] * startOffset
+                    cannonTipPosition[2] - cannonDirection[2] * startOffset 
                 ]);
                 // Usa a posição e direção do canhão que foram calculadas
                 tomatoes.push({
@@ -919,8 +919,11 @@ function setup(shaders) {
                 ? perspective(fov, aspect, 0.01, 50)
                 : ortho(-aspect * zoom, aspect * zoom, -zoom, zoom, 0.01, 50);
             uploadProjection();
+            pushMatrix(); // Salva a matriz de identidade
             loadMatrix(views[1]);
+            multTranslation([-tankPos[0], -tankPos[1], -tankPos[2]]); // Move o centro de coordenadas para o tanque
             drawScene();
+            popMatrix();
 
             // --- View 2 ---
             gl.viewport(halfWidth, halfHeight, halfWidth, halfHeight);
@@ -928,8 +931,11 @@ function setup(shaders) {
                 ? perspective(fov, aspect, 0.01, 50)
                 : ortho(-aspect * zoom, aspect * zoom, -zoom, zoom, 0.01, 50);
             uploadProjection();
+            pushMatrix();
             loadMatrix(views[2]);
+            multTranslation([-tankPos[0], -tankPos[1], -tankPos[2]]);
             drawScene();
+            popMatrix();
 
             // --- View 3 ---
             gl.viewport(0, 0, halfWidth, halfHeight);
@@ -937,14 +943,15 @@ function setup(shaders) {
                 ? perspective(fov, aspect, 0.01, 20)
                 : ortho(-aspect * zoom, aspect * zoom, -zoom, zoom, 0.01, 20);
             uploadProjection();
+            pushMatrix();
             loadMatrix(views[3]);
+            multTranslation([-tankPos[0], -tankPos[1], -tankPos[2]]);
             drawScene();
+            popMatrix();
 
             // --- View 4 (Alternância Axonometrica/Oblíqua) ---
             gl.viewport(halfWidth, 0, halfWidth, halfHeight);
-            const baseProjection = usePerspective
-                ? perspective(fov, aspect, 0.01, 20)
-                : ortho(-aspect * zoom, aspect * zoom, -zoom, zoom, 0.01, 20);
+            const baseProjection = ortho(-aspect * zoom, aspect * zoom, -zoom, zoom, 0.01, 20);
             mProjection = view4Oblique ? MV.mult(baseProjection, obliqueMatrix) : baseProjection;
             uploadProjection();
             
@@ -956,27 +963,42 @@ function setup(shaders) {
         } else {
             // Modo de 1 view ativa
             gl.viewport(0, 0, gl.canvas.width, gl.canvas.height);
-            const fov = 45 / zoom; // quanto maior o zoom, menor o ângulo de visão (efeito de zoom)
+
+            if (activeView == 4) {
+                const baseProjection = ortho(-aspect * zoom, aspect * zoom, -zoom, zoom, 0.01, 20);
+                const shouldShear = view4Oblique && activeView === 4;
+                mProjection = shouldShear ? MV.mult(baseProjection, obliqueMatrix) : baseProjection;
+                uploadProjection();
+            } else {
+                const fov = 45 / zoom; // quanto maior o zoom, menor o ângulo de visão (efeito de zoom)
             const baseProjection = usePerspective
                 ? perspective(fov, aspect, 0.01, 20)
                 : ortho(-aspect * zoom, aspect * zoom, -zoom, zoom, 0.01, 20);
             const shouldShear = view4Oblique && activeView === 4;
             mProjection = shouldShear ? MV.mult(baseProjection, obliqueMatrix) : baseProjection;
             uploadProjection();
-
+            }
+            
+            pushMatrix();
             // Usa a view ativa baseada no activeView
             switch (activeView) {
-                case 1: loadMatrix(views[1]); break;
-                case 2: loadMatrix(views[2]); break;
-                case 3: loadMatrix(views[3]); break;
+                case 1: 
+                case 2: 
+                case 3: 
+                    loadMatrix(views[activeView]);
+                    multTranslation([-tankPos[0], -tankPos[1], -tankPos[2]]);
+                    break;
                 case 4: {
                     // Inicia sempre com a vista dinâmica (Axonométrica) ou compensada para oblíqua
                     loadMatrix(getView4Matrix());
                     break;
                 }
-                default: loadMatrix(views[activeView] || views[2]); // Default para View 2
+                default: 
+                    loadMatrix(views[activeView] || views[2]); // Default para View 2
+                    multTranslation([-tankPos[0], -tankPos[1], -tankPos[2]]);
             }
             drawScene();
+            popMatrix();
         }
     }
 
