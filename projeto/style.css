@@ -110,3 +110,8 @@ body {
     font-size: 16px; /* Ajusta o tamanho da fonte para o painel de chaves */
     padding: 12px;
 }
+
+#difficulty-line {
+    display: flex;
+    color: white;
+}

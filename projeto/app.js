@@ -312,6 +312,18 @@ const targetY = 0.2;      // Y-offset para o alvo
 const tomatoRadius = 0.05; // Raio do projétil (aproximado)
 const safeDistance = 3.0; // Distância mínima do tanque para gerar o alvo
 
+// --- Níveis de Dificuldade ---
+const difficultyLevels = ["EASY", "MEDIUM", "HARD"];
+let currentDifficultyIndex = 0; // Começa no EASY
+let targetBaseRadius = 0.5;
+
+// Estado do movimento do alvo (usado no modo HARD)
+const targetMovementState = {
+    speed: 3.0, // unidades por segundo
+    limit: 1.0  // desvio máximo para cada lado
+};
+
+
 // --- Funções de Lógica de Jogo ---
 function startGame() {
     isGameModeActive = true;
@@ -349,15 +361,102 @@ function spawnTarget() {
 
     } while (
         distance < safeDistance ||
-        Math.abs(x) > mapLimit * 0.5 || // evita frente e trás
-        Math.abs(z) < mapLimit * 0.3    // evita muito perto do centro
+        Math.abs(x) > mapLimit * 0.5  || // Evita o centro
+        Math.abs(z) < mapLimit * 0.3     // evita o canto extremo
     );
+    
+    // Determina o eixo de movimento: o alvo move-se no eixo que está mais perto do centro.
+    // Assumimos que a zona de spawn é nas laterais (alto |X|, baixo |Z|) ou na frente/trás (alto |Z|, baixo |X|).
+    const movementAxis = (Math.abs(x) > Math.abs(z)) ? 'Z' : 'X';
+    let isMoving = difficultyLevels[currentDifficultyIndex] === "HARD";
 
     currentTarget = {
         pos: [x, targetY, z],
-        radius: targetRadius
+        radius: targetBaseRadius, 
+        moving: isMoving,
+        movementAxis: movementAxis,
+        movementDir: 1, // 1 ou -1 para o movimento ping-pong
+        initialPos: [x, targetY, z] // Posição inicial para o limite de movimento
     };
 }
+
+// NOVA FUNÇÃO: Move o alvo no modo Difícil (HARD)
+function updateTargetMovement() {
+    if (!currentTarget || !currentTarget.moving) return;
+
+    const limit = targetMovementState.limit;
+    // A velocidade é escalada por dt * 60 para ser independente da frame rate (assumindo 60Hz)
+    const speed = targetMovementState.speed * dt; 
+
+    const axis = currentTarget.movementAxis;
+    let index = (axis === 'X') ? 0 : 2;
+    
+    let p = currentTarget.pos[index];
+    let p0 = currentTarget.initialPos[index];
+
+    // Atualiza a posição
+    p += currentTarget.movementDir * speed;
+
+    // Verifica os limites (movimento ping-pong)
+    if (p > p0 + limit) {
+        p = p0 + limit;
+        currentTarget.movementDir = -1;
+    } else if (p < p0 - limit) {
+        p = p0 - limit;
+        currentTarget.movementDir = 1;
+    }
+
+    // Atualiza a posição no objeto currentTarget
+    currentTarget.pos[index] = p;
+}
+
+// NOVA FUNÇÃO: Atualiza a dificuldade e o tamanho do alvo
+function updateDifficulty() {
+    const difficulty = difficultyLevels[currentDifficultyIndex];
+    
+    // 1. Atualiza o painel
+    let difficultyElement = document.getElementById("difficulty-level");
+    if (!difficultyElement) {
+        // Cria o elemento se não existir (assumindo que o painel de jogo existe)
+        difficultyElement = document.createElement("p");
+        difficultyElement.id = "difficulty-level";
+        document.body.appendChild(difficultyElement);
+    }
+    difficultyElement.textContent = `${difficulty}`;
+
+    // 2. Define o tamanho do alvo
+    switch(difficulty) {
+        case "EASY":
+            targetBaseRadius = 0.6; // Alvo maior
+            break;
+        case "MEDIUM":
+            targetBaseRadius = 0.3; // Alvo médio/pequeno
+            break;
+        case "HARD":
+            targetBaseRadius = 0.3; // Alvo pequeno e em movimento
+            break;
+    }
+    
+    // 3. Atualiza o alvo existente e a lógica de movimento
+    if (currentTarget) {
+        currentTarget.radius = targetBaseRadius;
+        currentTarget.moving = (difficulty === "HARD");
+        // Re-spawn para garantir que o movimento começa a partir de um ponto inicial fixo
+        spawnTarget(); 
+    }
+}
+
+document.getElementById("inc-difficulty").addEventListener("click", () => {
+    currentDifficultyIndex = (currentDifficultyIndex + 1) % difficultyLevels.length;
+    updateDifficulty();
+});
+
+document.getElementById("dec-difficulty").addEventListener("click", () => {
+    currentDifficultyIndex = (currentDifficultyIndex - 1) % difficultyLevels.length;
+    updateDifficulty();
+});
+
+document.getElementById("difficulty-level").textContent = difficultyLevels[currentDifficultyIndex];
 
 function checkCollisions() {
     if (!isGameModeActive || !currentTarget) return;
@@ -853,6 +952,7 @@ async function setup(shaders) {
         tomatoes = activeTomatoes; // Atualiza a lista com apenas os ativos
 
         if (isGameModeActive) {
+            updateTargetMovement();
             checkCollisions(); // Verifica se algum tomate acertou no alvo
         }
 
