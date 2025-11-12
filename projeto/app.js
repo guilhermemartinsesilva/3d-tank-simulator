@@ -335,7 +335,7 @@ let isGameModeActive = false;
 let score = 0;
 let currentTarget = null;
 
-const mapLimit = 6.0;     // Limite de coordenadas X/Z para o cenário principal
+const mapLimit = 5.0;     // Limite de coordenadas X/Z para o cenário principal
 const groundTileSize = 0.3; // Tamanho de cada tile do chão
 const tankBoundaryRadius = 0.6; // Aproximação do semi-comprimento do tanque para evitar atravessar limites
 const targetY = 0.2;      // Y-offset para o alvo
