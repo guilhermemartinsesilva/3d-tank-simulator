@@ -307,7 +307,7 @@ let score = 0;
 let currentTarget = null;
 
 const mapLimit = 6.0;     // Limite de coordenadas X/Z para aparecer alvos
-const targetRadius = 0.3; // Raio do alvo em unidades de mundo
+const targetRadius = 0.4; // Raio do alvo em unidades de mundo
 const targetY = 0.2;      // Y-offset para o alvo
 const tomatoRadius = 0.05; // Raio do projétil (aproximado)
 const safeDistance = 3.0; // Distância mínima do tanque para gerar o alvo
@@ -715,13 +715,13 @@ function drawTarget() {
     let ring_2 = getNode("/TARGET/RING_2/", targetModel);
 
     let ring_0_scale = getNodeTransformation(ring_0, {"type": "scale"});
-    updateNodeTransformation(ring_0_scale, {"type": "scale", "value": [currentTarget.radius * 0.4, 0.12, currentTarget.radius * 0.4]});
+    updateNodeTransformation(ring_0_scale, {"type": "scale", "value": [currentTarget.radius * 0.4, currentTarget.radius * 0.12, currentTarget.radius * 0.4]});
 
     let ring_1_scale = getNodeTransformation(ring_1, {"type": "scale"});
-    updateNodeTransformation(ring_1_scale, {"type": "scale", "value": [currentTarget.radius * 0.75, 0.11, currentTarget.radius * 0.75]});
+    updateNodeTransformation(ring_1_scale, {"type": "scale", "value": [currentTarget.radius * 0.75, currentTarget.radius * 0.11, currentTarget.radius * 0.75]});
 
     let ring_2_scale = getNodeTransformation(ring_2, {"type": "scale"});
-    updateNodeTransformation(ring_2_scale, {"type": "scale", "value": [currentTarget.radius, 0.1, currentTarget.radius]});
+    updateNodeTransformation(ring_2_scale, {"type": "scale", "value": [currentTarget.radius, currentTarget.radius * 0.1, currentTarget.radius]});
 
     loadNode(targetModel, '/', gl.TRIANGLES);
 }
