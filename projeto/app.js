@@ -747,7 +747,7 @@ function drawTomatoes() {
     for (let t of tomatoes) {
         const tomatoInstance = JSON.parse(JSON.stringify(tomatoModel));
 
-        const tomatoPos = getNodeTransformation(getNode("/TOMATO/BODY/", tomatoInstance), {"type": "translation"});
+        const tomatoPos = getNodeTransformation(tomatoInstance, {"type": "translation"});
         updateNodeTransformation(tomatoPos, {"type": "translation", "value": t.pos});
 
         loadNode(tomatoInstance, "/", gl.TRIANGLES);

@@ -774,58 +774,57 @@
     },
     {
         "name": "TOMATO",
-        "transformations": [],
+        "transformations": [{"type": "translation", "value": [0, 0, 0]}],
         "children": [{
             "name": "BODY",
-            "transformations": [{"type": "translation", "value": [0, 0, 0]},
-                                {"type": "scale", "value": [0.05, 0.05, 0.05]}],
+            "transformations": [{"type": "scale", "value": [0.05, 0.05, 0.05]}],
             "color": [1, 0, 0, 1],
             "children": ["SPHERE"]
         },
         {
             "name": "CABLE",
-            "transformations": [{"type": "translation", "value": [0, 0.8, 0]},
-                                {"type": "scale", "value": [0.1, 0.3, 0.1]}],
+            "transformations": [{"type": "translation", "value": [0, 0.025, 0]},
+                                {"type": "scale", "value": [0.025, 0.05, 0.025]}],
             "color": [0, 0.5, 0, 1],
             "children": ["CYLINDER"]
         },
         {
             "name": "LEAF_0",
-            "transformations": [{"type": "translation", "value": [0.2, 0.75, 0]},
+            "transformations": [{"type": "translation", "value": [0, 0.035, 0]},
                                 {"type": "rotation", "axis": "Y", "value": 0},
-                                {"type": "scale", "value": [0.25, 0.02, 0.1]}],
+                                {"type": "scale", "value": [0.0625, 0.005, 0.025]}],
             "color": [0, 0.6, 0.1, 1],
             "children": ["CUBE"]
         },
         {
             "name": "LEAF_1",
-            "transformations": [{"type": "translation", "value": [0.2, 0.75, 0]},
+            "transformations": [{"type": "translation", "value": [0, 0.035, 0]},
                                 {"type": "rotation", "axis": "Y", "value": 72},
-                                {"type": "scale", "value": [0.25, 0.02, 0.1]}],
+                                {"type": "scale", "value": [0.0625, 0.005, 0.025]}],
             "color": [0, 0.6, 0.1, 1],
             "children": ["CUBE"]
         },
         {
             "name": "LEAF_2",
-            "transformations": [{"type": "translation", "value": [0.2, 0.75, 0]},
+            "transformations": [{"type": "translation", "value": [0, 0.035, 0]},
                                 {"type": "rotation", "axis": "Y", "value": 144},
-                                {"type": "scale", "value": [0.25, 0.02, 0.1]}],
+                                {"type": "scale", "value": [0.0625, 0.005, 0.025]}],
             "color": [0, 0.6, 0.1, 1],
             "children": ["CUBE"]
         },
         {
             "name": "LEAF_3",
-            "transformations": [{"type": "translation", "value": [0.2, 0.75, 0]},
+            "transformations": [{"type": "translation", "value": [0, 0.035, 0]},
                                 {"type": "rotation", "axis": "Y", "value": 216},
-                                {"type": "scale", "value": [0.25, 0.02, 0.1]}],
+                                {"type": "scale", "value": [0.0625, 0.005, 0.025]}],
             "color": [0, 0.6, 0.1, 1],
             "children": ["CUBE"]
         },
         {
             "name": "LEAF_4",
-            "transformations": [{"type": "translation", "value": [0.2, 0.75, 0]},
+            "transformations": [{"type": "translation", "value": [0, 0.035, 0]},
                                 {"type": "rotation", "axis": "Y", "value": 288},
-                                {"type": "scale", "value": [0.25, 0.02, 0.1]}],
+                                {"type": "scale", "value": [0.0625, 0.005, 0.025]}],
             "color": [0, 0.6, 0.1, 1],
             "children": ["CUBE"]
         }]
