@@ -503,7 +503,7 @@ document.getElementById("inc-difficulty").addEventListener("click", () => {
 });
 
 document.getElementById("dec-difficulty").addEventListener("click", () => {
-    currentDifficultyIndex = (currentDifficultyIndex - 1) % difficultyLevels.length;
+    currentDifficultyIndex = (currentDifficultyIndex - 1 + difficultyLevels.length) % difficultyLevels.length;
     updateDifficulty();
 });
 
