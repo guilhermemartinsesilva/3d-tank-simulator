@@ -68,18 +68,32 @@ class KeyController {
             "runOnce": true
         },
         'E': {"command": () => {
-                tankPos[0] += Math.cos(tankDir * Math.PI / 180) * moveSpeed;
-                tankPos[2] -= Math.sin(tankDir * Math.PI / 180) * moveSpeed;
-                rg -= 10 * speedMultiplier;
-                updateTankParameters();
+                const stepX = Math.cos(tankDir * Math.PI / 180) * moveSpeed;
+                const stepZ = -Math.sin(tankDir * Math.PI / 180) * moveSpeed;
+                const nextX = tankPos[0] + stepX;
+                const nextZ = tankPos[2] + stepZ;
+
+                if (isWithinTankBounds(nextX, nextZ)) {
+                    tankPos[0] = nextX;
+                    tankPos[2] = nextZ;
+                    rg -= 10 * speedMultiplier;
+                    updateTankParameters();
+                }
             },
             "runOnce": false
         },
         'Q': {"command": () => {
-                tankPos[0] -= Math.cos(tankDir * Math.PI / 180) * moveSpeed;
-                tankPos[2] += Math.sin(tankDir * Math.PI / 180) * moveSpeed;
-                rg += 10 * speedMultiplier;
-                updateTankParameters();
+                const stepX = Math.cos(tankDir * Math.PI / 180) * moveSpeed;
+                const stepZ = -Math.sin(tankDir * Math.PI / 180) * moveSpeed;
+                const nextX = tankPos[0] - stepX;
+                const nextZ = tankPos[2] - stepZ;
+
+                if (isWithinTankBounds(nextX, nextZ)) {
+                    tankPos[0] = nextX;
+                    tankPos[2] = nextZ;
+                    rg += 10 * speedMultiplier;
+                    updateTankParameters();
+                }
             },
             "runOnce": false
         },
@@ -237,7 +251,7 @@ class KeyController {
 
         this.activatedKeys.forEach((key) => {
             const handler = KeyController.keyHandlers[key];
-            
+
             handler["command"]();
 
             if (handler["runOnce"]) {
@@ -321,8 +335,9 @@ let isGameModeActive = false;
 let score = 0;
 let currentTarget = null;
 
-const mapLimit = 6.0;     // Limite de coordenadas X/Z para aparecer alvos
-const targetRadius = 0.4; // Raio do alvo em unidades de mundo
+const mapLimit = 6.0;     // Limite de coordenadas X/Z para o cenário principal
+const groundTileSize = 0.3; // Tamanho de cada tile do chão
+const tankBoundaryRadius = 0.6; // Aproximação do semi-comprimento do tanque para evitar atravessar limites
 const targetY = 0.2;      // Y-offset para o alvo
 const tomatoRadius = 0.05; // Raio do projétil (aproximado)
 const safeDistance = 3.0; // Distância mínima do tanque para gerar o alvo
@@ -337,6 +352,19 @@ const targetMovementState = {
     speed: 3.0, // unidades por segundo
     limit: 1.0  // desvio máximo para cada lado
 };
+
+function clamp(value, min, max) {
+    return Math.min(max, Math.max(min, value));
+}
+
+function getPlayableBoundary(padding = 0) {
+    return Math.max(0, mapLimit - padding);
+}
+
+function isWithinTankBounds(x, z) {
+    const boundary = getPlayableBoundary(tankBoundaryRadius);
+    return Math.abs(x) <= boundary && Math.abs(z) <= boundary;
+}
 
 
 // --- Funções de Lógica de Jogo ---
@@ -365,19 +393,23 @@ function spawnTarget() {
     let x, z, distance;
     const tankX = tankPos[0];
     const tankZ = tankPos[2];
+    const targetRadius = targetBaseRadius;
+    const boundary = getPlayableBoundary(targetRadius);
+    const lateralLimit = boundary * 0.5;
+    const depthThreshold = boundary * 0.3;
 
     do {
-        // Gera x e z aleatórios
-        x = (Math.random() * 2 * mapLimit - mapLimit);
-        z = (Math.random() * 2 * mapLimit - mapLimit);
+        // Gera x e z aleatórios dentro dos limites do mapa
+        x = (Math.random() * 2 * boundary) - boundary;
+        z = (Math.random() * 2 * boundary) - boundary;
 
         // Calcula distância do tanque
         distance = Math.sqrt((x - tankX) ** 2 + (z - tankZ) ** 2);
 
     } while (
         distance < safeDistance ||
-        Math.abs(x) > mapLimit * 0.5  || // Evita o centro
-        Math.abs(z) < mapLimit * 0.3     // evita o canto extremo
+        Math.abs(x) > lateralLimit  || // Evita alvos demasiado afastados lateralmente
+        Math.abs(z) < depthThreshold    // Evita alvos demasiado perto do centro
     );
     
     // Determina o eixo de movimento: o alvo move-se no eixo que está mais perto do centro.
@@ -387,7 +419,7 @@ function spawnTarget() {
 
     currentTarget = {
         pos: [x, targetY, z],
-        radius: targetBaseRadius, 
+        radius: targetRadius, 
         moving: isMoving,
         movementAxis: movementAxis,
         movementDir: 1, // 1 ou -1 para o movimento ping-pong
@@ -399,7 +431,8 @@ function spawnTarget() {
 function updateTargetMovement() {
     if (!currentTarget || !currentTarget.moving) return;
 
-    const limit = targetMovementState.limit;
+    const boundary = getPlayableBoundary(currentTarget.radius);
+    const baseLimit = targetMovementState.limit;
     // A velocidade é escalada por dt * 60 para ser independente da frame rate (assumindo 60Hz)
     const speed = targetMovementState.speed * dt; 
 
@@ -408,18 +441,21 @@ function updateTargetMovement() {
     
     let p = currentTarget.pos[index];
     let p0 = currentTarget.initialPos[index];
+    const effectiveLimit = Math.min(baseLimit, Math.max(0, boundary - Math.abs(p0)));
 
     // Atualiza a posição
     p += currentTarget.movementDir * speed;
 
     // Verifica os limites (movimento ping-pong)
-    if (p > p0 + limit) {
-        p = p0 + limit;
+    if (p > p0 + effectiveLimit) {
+        p = p0 + effectiveLimit;
         currentTarget.movementDir = -1;
-    } else if (p < p0 - limit) {
-        p = p0 - limit;
+    } else if (p < p0 - effectiveLimit) {
+        p = p0 - effectiveLimit;
         currentTarget.movementDir = 1;
     }
+
+    p = clamp(p, -boundary, boundary);
 
     // Atualiza a posição no objeto currentTarget
     currentTarget.pos[index] = p;
@@ -487,7 +523,7 @@ function checkCollisions() {
         const dz = t.pos[2] - currentTarget.pos[2];
         const distanceSquared = dx * dx + dy * dy + dz * dz;
 
-        const minDistance = tomatoRadius + targetRadius;
+        const minDistance = tomatoRadius + currentTarget.radius;
         const minDistanceSquared = minDistance * minDistance;
 
         if (distanceSquared < minDistanceSquared) {
@@ -805,19 +841,22 @@ function calculateCameraPosition(theta, gamma, distance) {
 }
 
 // --- Chão xadrez ---
-function drawGround(tile_size, num_tiles) {
+function drawGround() {
     let groundModel = JSON.parse(JSON.stringify(getNode("/SCENE/GROUND/", sceneGraph)));
 
-    let template = {"name": "GROUND_TILE", "transformations": [], "children": ["CUBE"]};
-    
-    for (let i = -num_tiles / 2; i < num_tiles / 2; i++) {
-        for (let j = -num_tiles / 2; j < num_tiles / 2; j++) {
-            let tile = JSON.parse(JSON.stringify(template));
+    const tileSize = groundTileSize;
+    const minIndex = Math.floor(-mapLimit / tileSize);
+    const maxIndex = Math.ceil(mapLimit / tileSize);
+    const template = {"name": "GROUND_TILE", "transformations": [], "children": ["CUBE"]};
+
+    for (let i = minIndex; i <= maxIndex; i++) {
+        for (let j = minIndex; j <= maxIndex; j++) {
+            const tile = JSON.parse(JSON.stringify(template));
 
             tile["name"] += `_${i}_${j}`;
 
-            tile["transformations"].push({"type": "translation", "value": [i * tile_size, -0.01, j * tile_size]});
-            tile["transformations"].push({"type": "scale", "value": [tile_size, 0.01, tile_size]});
+            tile["transformations"].push({"type": "translation", "value": [i * tileSize, -0.01, j * tileSize]});
+            tile["transformations"].push({"type": "scale", "value": [tileSize, 0.01, tileSize]});
             tile["color"] = ((i + j) % 2 === 0) ? [0.8, 0.8, 0.8, 1] : [0.4, 0.4, 0.4, 1];
 
             insertChildNode(groundModel, tile);
@@ -885,7 +924,7 @@ function drawScene() {
     const viewMatrix = modelView();
     currentViewInverse = MV.inverse(viewMatrix);
 
-    drawGround(0.3, 24);
+    drawGround();
     drawTarget();
 
     if (renderMode != 0) {
@@ -975,7 +1014,7 @@ async function setup(shaders) {
             t.pos[2] += t.vel[2] * dt;
 
             // Limpar tomates que caíram (y < 0) ou saíram muito
-            if (t.pos[1] > 0 && (Math.abs(t.pos[0]) < 25 && Math.abs(t.pos[2]) < 25)) {
+            if (t.pos[1] > 0) {
                 activeTomatoes.push(t);
             }
         }
