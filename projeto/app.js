@@ -96,7 +96,7 @@ class KeyController {
             "runOnce": false
         },
         'S': {"command": () => {
-                if (rc < 10) rc += 1 * speedMultiplier; // limite superior para não atravessar o corpo
+                if (rc < 5) rc += 1 * speedMultiplier; // limite superior para não atravessar o corpo
                 updateTankParameters();
             },
             "runOnce": false
@@ -647,6 +647,10 @@ function updateNodeTransformation(transformation, newTransformation) {
 }
 
 function getNode(target, node, currentPath="/") {
+    if(target.charAt(target.length-1) != "/") {
+        target = target + "/";
+    }
+
     if(typeof node === "string") {
         return null;
     }
@@ -680,7 +684,7 @@ function insertChildNode(node, childNode) {
 }
 
 async function loadSceneGraph() {
-    return await loadJSONFile("scene1.json").then(sceneData => {
+    return await loadJSONFile("scene_new_tank.json").then(sceneData => {
         sceneGraph = sceneData;
     });
 }
@@ -696,7 +700,7 @@ function loadDefaultTankParameters() {
     
     tankDir = tankRotTransf["value"];
     
-    let turretNode = getNode("/TANK/TURRET/", tankModel);
+    let turretNode = getNode("/TANK/TURRET/CANNON/", tankModel);
     let turretRotTransf = getNodeTransformation(turretNode, {"type": "rotation", "axis": "Y"});
     
     rb = turretRotTransf["value"];
@@ -706,8 +710,8 @@ function loadDefaultTankParameters() {
     
     rc = barrelRotTransf["value"];
 
-    let leftWheel0Node = getNode("/TANK/WHEEL_LEFT_0/", tankModel);
-    let leftWheel0RotTransf = getNodeTransformation(leftWheel0Node, {"type": "rotation", "axis": "X"});
+    let leftWheel0Node = getNode("/TANK/TRACKS/LEFT_TRACK/WHEELS/WHEEL_0/", tankModel);
+    let leftWheel0RotTransf = getNodeTransformation(leftWheel0Node, {"type": "rotation", "axis": "Y"});
 
     rg = leftWheel0RotTransf["value"];
 }
@@ -721,7 +725,7 @@ function updateTankParameters() {
     let tankRotTransf = getNodeTransformation(tankNode, {"type": "rotation", "axis": "Y"});
     updateNodeTransformation(tankRotTransf, {"type": "rotation", "axis": "Y", "value": tankDir});
 
-    let turretNode = getNode("/TANK/TURRET/", tankModel);
+    let turretNode = getNode("/TANK/TURRET/CANNON/", tankModel);
     let turretRotTransf = getNodeTransformation(turretNode, {"type": "rotation", "axis": "Y"});
     updateNodeTransformation(turretRotTransf, {"type": "rotation", "axis": "Y", "value": rb});
 
@@ -729,15 +733,15 @@ function updateTankParameters() {
     let cannonRotTransf = getNodeTransformation(cannonNode, {"type": "rotation", "axis": "X"});
     updateNodeTransformation(cannonRotTransf, {"type": "rotation", "axis": "X", "value": rc});
 
-    for(let i=0; i<6; i++) {
-        let leftWheelNode = getNode(`/TANK/WHEEL_LEFT_${i}/`, tankModel);
-        let rightWheelNode = getNode(`/TANK/WHEEL_RIGHT_${i}/`, tankModel);
-
-        let leftWheelRotTransf = getNodeTransformation(leftWheelNode, {"type": "rotation", "axis": "Z"});
-        let rightWheelRotTransf = getNodeTransformation(rightWheelNode, {"type": "rotation", "axis": "Z"});
-
-        updateNodeTransformation(leftWheelRotTransf, {"type": "rotation", "axis": "Z", "value": rg});
-        updateNodeTransformation(rightWheelRotTransf, {"type": "rotation", "axis": "Z", "value": rg});
+    for(let i=0; i<7; i++) {
+        let leftWheelNode = getNode(`/TANK/TRACKS/LEFT_TRACK/WHEELS/WHEEL_${i}/`, tankModel);
+        let rightWheelNode = getNode(`/TANK/TRACKS/RIGHT_TRACK/WHEELS/WHEEL_${i}/`, tankModel);
+    
+        let leftWheelRotTransf = getNodeTransformation(leftWheelNode, {"type": "rotation", "axis": "Y"});
+        let rightWheelRotTransf = getNodeTransformation(rightWheelNode, {"type": "rotation", "axis": "Y"});
+    
+        updateNodeTransformation(leftWheelRotTransf, {"type": "rotation", "axis": "Y", "value": rg});
+        updateNodeTransformation(rightWheelRotTransf, {"type": "rotation", "axis": "Y", "value": rg});
     }
 }
 
