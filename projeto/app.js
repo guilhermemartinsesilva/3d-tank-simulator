@@ -81,37 +81,37 @@ class KeyController {
             "runOnce": false
         },
         'O': {"command": () => { // gira o tanque para a esquerda
-                tankDir += 1 * speedMultiplier;
+                tankDir += 1.5 * speedMultiplier;
                 updateTankParameters();
             },
             "runOnce": false
         },
         'P': {"command": () => { // gira o tanque para a direita
-                tankDir -= 1 * speedMultiplier;
+                tankDir -= 1.5 * speedMultiplier;
                 updateTankParameters();
             }, 
             "runOnce": false
         },
         'S': {"command": () => {
-                if (rc < 10) rc += 0.5 * speedMultiplier; // limite superior para não atravessar o corpo
+                if (rc < 10) rc += 1 * speedMultiplier; // limite superior para não atravessar o corpo
                 updateTankParameters();
             },
             "runOnce": false
         },
         'W': {"command": () => {
-                if (rc > -10) rc -= 0.5 * speedMultiplier; // limite inferior
+                if (rc > -10) rc -= 1 * speedMultiplier; // limite inferior
                 updateTankParameters();
             },
             "runOnce": false
         },
         'A': {"command": () => {
-                rb += 1 * speedMultiplier; // roda cabine para a esquerda
+                rb += 2 * speedMultiplier; // roda cabine para a esquerda
                 updateTankParameters();
             },
             "runOnce": false
         },
         'D': {"command": () => {
-                rb -= 1 * speedMultiplier; // roda cabine para a direita
+                rb -= 2 * speedMultiplier; // roda cabine para a direita
                 updateTankParameters();
             },
             "runOnce": false
@@ -133,12 +133,19 @@ class KeyController {
         },
         'Z': {"command": () => {
                 const startOffset = 0.57; // Ajuste pequeno para garantir que começa no canhão
-                    
-                const startPos = vec3([
-                    cannonTipPosition[0] - cannonDirection[0] * startOffset,
-                    cannonTipPosition[1] - cannonDirection[1] * startOffset,
-                    cannonTipPosition[2] - cannonDirection[2] * startOffset 
+                const startOffset2 = 0.11;
+                let startPos = vec3([
+                    cannonTipPosition[0] - cannonDirection[0] * startOffset2, 
+                    cannonTipPosition[1] - cannonDirection[2] * startOffset2, 
+                    cannonTipPosition[2] - cannonDirection[2] * startOffset2
                 ]);
+                if (multiView) {
+                    startPos = vec3([
+                        cannonTipPosition[0] - cannonDirection[0] * startOffset,
+                        cannonTipPosition[1] - cannonDirection[1] * startOffset,
+                        cannonTipPosition[2] - cannonDirection[2] * startOffset 
+                    ]);
+                } 
                 // Usa a posição e direção do canhão que foram calculadas
                 tomatoes.push({
                     pos: startPos, // Trabalha com cópia em coordenadas globais
@@ -156,6 +163,14 @@ class KeyController {
             },
             "runOnce": true
         },
+        '+': {"command": () => {
+            if (tankSpeed < 0.049) tankSpeed += 0.005;
+            document.getElementById("speed-value").textContent = `Speed: ${Math.round(tankSpeed * 200)}`;
+        }},
+        '-': {"command": () => {
+            if (tankSpeed > 0.0051) tankSpeed -= 0.005;
+            document.getElementById("speed-value").textContent = `Speed: ${Math.round(tankSpeed * 200)}`;
+        }},
         "ARROWUP": {"command": () => {
                 cameraGamma += 2 * speedMultiplier;
             },
