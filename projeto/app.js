@@ -182,13 +182,13 @@ class KeyController {
         },
         '+': {"command": () => {
                 if (tankSpeed < 0.049) tankSpeed += 0.005;
-                document.getElementById("speed-value").textContent = `Speed: ${Math.round(tankSpeed * 200)}`;
+                document.getElementById("speed-value").innerHTML = `<u>Speed:</u> ${Math.round(tankSpeed * 200)}`;
             },
             "runOnce": true
         },
         '-': {"command": () => {
                 if (tankSpeed > 0.0051) tankSpeed -= 0.005;
-                document.getElementById("speed-value").textContent = `Speed: ${Math.round(tankSpeed * 200)}`;
+                document.getElementById("speed-value").innerHTML = `<u>Speed:</u> ${Math.round(tankSpeed * 200)}`;
             },
             "runOnce": true
         },
@@ -260,7 +260,7 @@ class KeyController {
         });
 
         keysToRemove.forEach((key) => {
-            this.activatedKeys.delete(key);
+            this.deactivateKey(key);
         });
     }
 }
@@ -788,8 +788,8 @@ function updateTankParameters() {
         let leftWheelRotTransf = getNodeTransformation(leftWheelNode, {"type": "rotation", "axis": "Y"});
         let rightWheelRotTransf = getNodeTransformation(rightWheelNode, {"type": "rotation", "axis": "Y"});
     
-        updateNodeTransformation(leftWheelRotTransf, {"type": "rotation", "axis": "Y", "value": rg});
-        updateNodeTransformation(rightWheelRotTransf, {"type": "rotation", "axis": "Y", "value": rg});
+        updateNodeTransformation(leftWheelRotTransf, {"type": "rotation", "axis": "Y", "value": rg * tankSpeed * speedMultiplier});
+        updateNodeTransformation(rightWheelRotTransf, {"type": "rotation", "axis": "Y", "value": rg * tankSpeed * speedMultiplier});
     }
 }
 
