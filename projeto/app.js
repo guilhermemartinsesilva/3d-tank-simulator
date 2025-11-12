@@ -230,7 +230,6 @@ let renderMode = 1;
 let cameraTheta = 40;
 let cameraGamma = 55; 
 let cameraDistance = 4.0;
-let tankModel = null;
 
 let showKeysPanel = true; // começa visível
 
@@ -278,6 +277,8 @@ let cannonDirection = vec3([0, 0, 1]);
 let currentViewInverse = MV.mat4();
 
 let sceneGraph = null;
+let tankModel = null;
+let targetModel = null;
 let tomatoModel = null;
 
 let gl;
@@ -622,7 +623,7 @@ function getDynamicView() {
         tankPos[1] + orbitOffset[1],
         tankPos[2] + orbitOffset[2]
     ]);
-    
+
     // O alvo da câmara é a posição atual do tanque
     const lookAtTarget = vec3([tankPos[0], cameraTargetY, tankPos[2]]);
     
@@ -686,35 +687,28 @@ function drawGround(tile_size, num_tiles) {
 
 function drawTarget() {
     if (!currentTarget) return;
-    pushMatrix();
-    multTranslation(currentTarget.pos);
-    multRotationX(90);
-    multRotationY(90);
-    multScale([currentTarget.radius * 0.7, currentTarget.radius * 0.11, currentTarget.radius * 0.7]);
-    setColor([1, 0, 0, 1]);
-    uploadModelView();
-    CYLINDER.draw(gl, program, mode);
-    popMatrix();
 
-    pushMatrix();
-    multTranslation(currentTarget.pos); 
-    multRotationX(90);
-    multRotationY(90);
-    multScale([currentTarget.radius * 1.1, currentTarget.radius * 0.1, currentTarget.radius * 1.1]); 
-    setColor([1, 1, 1, 1]); 
-    uploadModelView();
-    CYLINDER.draw(gl, program, mode);
-    popMatrix();
+    if(!targetModel) {
+        targetModel = JSON.parse(JSON.stringify(getNode("/SCENE/TARGET/", sceneGraph)));
+    }
 
-    pushMatrix();
-    multTranslation(currentTarget.pos);
-    multRotationX(90);
-    multRotationY(90);
-    multScale([currentTarget.radius * 1.5, currentTarget.radius * 0.09, currentTarget.radius * 1.5]);
-    setColor([1, 0, 0, 1]);
-    uploadModelView();
-    CYLINDER.draw(gl, program, mode);
-    popMatrix();
+    let targetPos = getNodeTransformation(targetModel, {"type": "translation"});
+    updateNodeTransformation(targetPos, {"type": "translation", "value": currentTarget.pos});
+
+    let ring_0 = getNode("/TARGET/RING_0/", targetModel);
+    let ring_1 = getNode("/TARGET/RING_1/", targetModel);
+    let ring_2 = getNode("/TARGET/RING_2/", targetModel);
+
+    let ring_0_scale = getNodeTransformation(ring_0, {"type": "scale"});
+    updateNodeTransformation(ring_0_scale, {"type": "scale", "value": [currentTarget.radius * 0.4, 0.12, currentTarget.radius * 0.4]});
+
+    let ring_1_scale = getNodeTransformation(ring_1, {"type": "scale"});
+    updateNodeTransformation(ring_1_scale, {"type": "scale", "value": [currentTarget.radius * 0.75, 0.11, currentTarget.radius * 0.75]});
+
+    let ring_2_scale = getNodeTransformation(ring_2, {"type": "scale"});
+    updateNodeTransformation(ring_2_scale, {"type": "scale", "value": [currentTarget.radius, 0.1, currentTarget.radius]});
+
+    loadNode(targetModel, '/', gl.TRIANGLES);
 }
 
 // --- Tanque completo ---

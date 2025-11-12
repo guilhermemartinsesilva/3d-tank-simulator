@@ -837,7 +837,26 @@
     },
     {
         "name": "TARGET",
-        "transformations": [],
-        "children": []
+        "transformations": [{"type": "translation", "value": [0, 0, 0]},
+                            {"type": "rotation", "axis": "X", "value": 90},
+                            {"type": "rotation", "axis": "Y", "value": 90}],
+        "children": [{
+            "name": "RING_0",
+            "transformations": [{"type": "scale", "value": [0.5, 0.1, 0.5]}],
+            "color": [1, 0, 0, 1],
+            "children": ["CYLINDER"]
+        },
+        {
+            "name": "RING_1",
+            "transformations": [{"type": "scale", "value": [0.75, 0.1, 1.75]}],
+            "color": [1, 1, 1, 1],
+            "children": ["CYLINDER"]
+        },
+        {
+            "name": "RING_2",
+            "transformations": [{"type": "scale", "value": [1.0, 0.1, 1.0]}],
+            "color": [1, 0, 0, 1],
+            "children": ["CYLINDER"]
+        }]
     }]
 }
