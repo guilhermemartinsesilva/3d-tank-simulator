@@ -164,10 +164,12 @@ class KeyController {
             "runOnce": true
         },
         '+': {"command": () => {
-            if (tankSpeed < 0.5) tankSpeed += 0.005;
+            if (tankSpeed < 0.049) tankSpeed += 0.005;
+            document.getElementById("speed-value").textContent = `Speed: ${Math.round(tankSpeed * 200)}`;
         }},
         '-': {"command": () => {
-            if (tankSpeed > 0.05) tankSpeed -= 0.005;
+            if (tankSpeed > 0.0051) tankSpeed -= 0.005;
+            document.getElementById("speed-value").textContent = `Speed: ${Math.round(tankSpeed * 200)}`;
         }},
         "ARROWUP": {"command": () => {
                 cameraGamma += 2 * speedMultiplier;
