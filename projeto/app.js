@@ -6,6 +6,9 @@ import * as CUBE from '../../libs/objects/cube.js';
 import * as CYLINDER from '../../libs/objects/cylinder.js';
 import * as SPHERE from '../../libs/objects/sphere.js';
 import * as TORUS from '../../libs/objects/torus.js';
+import * as PYRAMID from '../../libs/objects/pyramid.js';
+import * as RECTANGULAR_TRIANGLE from '../../libs/objects/rectangularTriangle.js';
+import * as RHOMBUS from '../../libs/objects/rhombus.js';
 import * as MV from '../../libs/MV.js';
 import { vec3 } from "../libs/MV.js";
 import { loadJSONFile } from "../../libs/utils.js";
@@ -527,6 +530,15 @@ function loadNode(node, path="/", draw_mode=null) {
             case "TORUS":
                 TORUS.draw(gl, program, draw_mode ? draw_mode : mode);
                 break;
+            case "PYRAMID":
+                PYRAMID.draw(gl, program, draw_mode ? draw_mode : mode);
+                break;
+            case "RECTANGULAR_TRIANGLE":
+                RECTANGULAR_TRIANGLE.draw(gl, program, draw_mode ? draw_mode : mode);
+                break;
+            case "RHOMBUS":
+                RHOMBUS.draw(gl, program, draw_mode ? draw_mode : mode);
+                break;
         }
 
         return;
@@ -668,7 +680,7 @@ function insertChildNode(node, childNode) {
 }
 
 async function loadSceneGraph() {
-    return await loadJSONFile("scene.json").then(sceneData => {
+    return await loadJSONFile("scene1.json").then(sceneData => {
         sceneGraph = sceneData;
     });
 }
@@ -892,6 +904,9 @@ async function setup(shaders) {
     CYLINDER.init(gl);
     SPHERE.init(gl);
     TORUS.init(gl);
+    PYRAMID.init(gl);
+    RECTANGULAR_TRIANGLE.init(gl);
+    RHOMBUS.init(gl);
 
     const views = {
         1: lookAt(vec3([0, 0.4, 3.5]), vec3([0, 0.4, 0]), vec3([0, 1, 0])),     // Vista 1: Frontal (Z+)
