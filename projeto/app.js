@@ -307,7 +307,7 @@ let score = 0;
 let currentTarget = null;
 
 const mapLimit = 6.0;     // Limite de coordenadas X/Z para aparecer alvos
-const targetRadius = 0.2; // Raio do alvo em unidades de mundo
+const targetRadius = 0.3; // Raio do alvo em unidades de mundo
 const targetY = 0.2;      // Y-offset para o alvo
 const tomatoRadius = 0.05; // Raio do projétil (aproximado)
 const safeDistance = 3.0; // Distância mínima do tanque para gerar o alvo
