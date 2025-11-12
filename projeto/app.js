@@ -1,17 +1,17 @@
-import { buildProgramFromSources, loadShadersFromURLS, setupWebGL } from "../../libs/utils.js";
-import { ortho, lookAt, flatten, perspective } from "../../libs/MV.js";
-import { modelView, loadMatrix, multRotationX, multRotationY, multRotationZ, multScale, multTranslation, popMatrix, pushMatrix } from "../../libs/stack.js";
+import { buildProgramFromSources, loadShadersFromURLS, setupWebGL } from "../libs/utils.js";
+import { ortho, lookAt, flatten, perspective } from "../libs/MV.js";
+import { modelView, loadMatrix, multRotationX, multRotationY, multRotationZ, multScale, multTranslation, popMatrix, pushMatrix } from "../libs/stack.js";
 
-import * as CUBE from '../../libs/objects/cube.js';
-import * as CYLINDER from '../../libs/objects/cylinder.js';
-import * as SPHERE from '../../libs/objects/sphere.js';
-import * as TORUS from '../../libs/objects/torus.js';
-import * as PYRAMID from '../../libs/objects/pyramid.js';
-import * as RECTANGULAR_TRIANGLE from '../../libs/objects/rectangularTriangle.js';
-import * as RHOMBUS from '../../libs/objects/rhombus.js';
-import * as MV from '../../libs/MV.js';
+import * as CUBE from '../libs/objects/cube.js';
+import * as CYLINDER from '../libs/objects/cylinder.js';
+import * as SPHERE from '../libs/objects/sphere.js';
+import * as TORUS from '../libs/objects/torus.js';
+import * as PYRAMID from '../libs/objects/pyramid.js';
+import * as RECTANGULAR_TRIANGLE from '../libs/objects/rectangularTriangle.js';
+import * as RHOMBUS from '../libs/objects/rhombus.js';
+import * as MV from '../libs/MV.js';
 import { vec3 } from "../libs/MV.js";
-import { loadJSONFile } from "../../libs/utils.js";
+import { loadJSONFile } from "../libs/utils.js";
 
 class KeyController {
     instance = null;
@@ -167,13 +167,17 @@ class KeyController {
             "runOnce": true
         },
         '+': {"command": () => {
-            if (tankSpeed < 0.049) tankSpeed += 0.005;
-            document.getElementById("speed-value").textContent = `Speed: ${Math.round(tankSpeed * 200)}`;
-        }},
+                if (tankSpeed < 0.049) tankSpeed += 0.005;
+                document.getElementById("speed-value").textContent = `Speed: ${Math.round(tankSpeed * 200)}`;
+            },
+            "runOnce": true
+        },
         '-': {"command": () => {
-            if (tankSpeed > 0.0051) tankSpeed -= 0.005;
-            document.getElementById("speed-value").textContent = `Speed: ${Math.round(tankSpeed * 200)}`;
-        }},
+                if (tankSpeed > 0.0051) tankSpeed -= 0.005;
+                document.getElementById("speed-value").textContent = `Speed: ${Math.round(tankSpeed * 200)}`;
+            },
+            "runOnce": true
+        },
         "ARROWUP": {"command": () => {
                 cameraGamma += 2 * speedMultiplier;
             },
@@ -229,12 +233,20 @@ class KeyController {
     }
 
     executeKeys() {
-        this.activatedKeys.forEach((key) => {
-            KeyController.keyHandlers[key]["command"]();
+        const keysToRemove = [];
 
-            if (KeyController.keyHandlers[key]["runOnce"]) {
-                this.deactivateKey(key);
+        this.activatedKeys.forEach((key) => {
+            const handler = KeyController.keyHandlers[key];
+            
+            handler["command"]();
+
+            if (handler["runOnce"]) {
+                keysToRemove.push(key);
             }
+        });
+
+        keysToRemove.forEach((key) => {
+            this.activatedKeys.delete(key);
         });
     }
 }
