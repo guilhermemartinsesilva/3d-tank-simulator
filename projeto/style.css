@@ -7,6 +7,10 @@ body {
     padding: 0;
     display: block;
     overflow: hidden; /*  Disable scrollbars */
+    outline: none;
+    text-decoration: none;
+    border: none;
+    color: black; /* Altera a cor do texto para preto para melhor contraste com o cinzento claro */
     background-color: black;
     font-family: 'Lucida Sans', 'Lucida Sans Regular', 'Lucida Grande', 'Lucida Sans Unicode', Geneva, Verdana, sans-serif;
 }
@@ -42,7 +46,7 @@ body {
     /* Space inside the panel */
     top: 10px;
     left: 10px;
-    background-color: rgba(211, 211, 211, 0.715);
+    background-color: rgba(255, 99, 99, 0.715);
     box-shadow: 0px 4px 6px rgba(0, 0, 0, 0.2);
     color: white;
     z-index: 2;
@@ -60,11 +64,10 @@ body {
     padding: 15px 20px; /* Mais padding para maior destaque */
     
     /* Fundo semi-transparente semelhante ao keys-panel */
-    background-color: rgba(100, 100, 100, 0.85); /* Cinzento escuro, mais opaco */
+    background-color: rgba(255, 255, 255, 0.85); /* Cinzento escuro, mais opaco */
     
     box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.5); /* Sombra mais forte */
     
-    color: white;
     z-index: 2;
     text-align: center;
     
@@ -73,9 +76,9 @@ body {
     font-weight: bold;
 }
 
-#game-panel button {
+#start-button {
     /* Estilo do botão Iniciar/Reiniciar */
-    background-color: #4CAF50; /* Verde */
+    background-color: #ffe416;
     color: white;
     padding: 10px 15px;
     margin-bottom: 10px;
@@ -87,26 +90,33 @@ body {
     width: 100%; /* Ocupa a largura total do painel */
 }
 
-#game-panel button:hover {
+#start-button:hover {
     background-color: #45a049;
 }
 
 #game-score {
     margin: 5px 0;
     font-size: 24px; /* Pontuação maior */
-    color: #ffeb3b; /* Amarelo/Dourado para destaque */
+    color: #e84532; /* Amarelo/Dourado para destaque */
 }
 
 /* Ajusta um pouco o keys-panel para harmonizar */
 #keys-panel {
     /* ... (manter estilos existentes) ... */
     background-color: rgba(211, 211, 211, 0.715); /* Cor original */
-    color: black; /* Altera a cor do texto para preto para melhor contraste com o cinzento claro */
     font-size: 16px; /* Ajusta o tamanho da fonte para o painel de chaves */
     padding: 12px;
 }
 
 #difficulty-line {
     display: flex;
-    color: white;
+    flex-direction: row;
+    justify-content: space-around;
+    margin-top: 20px;
+    margin-bottom: 20px;
+}
+
+.arrow-btn {
+    background-color: rgba(0, 0, 0, 0);
+    border: none;
 }
